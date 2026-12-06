@@ -7,6 +7,8 @@
     { lv: 1, title: 'Il prato', em: '🌼' },
     { lv: 2, title: 'Il bosco incantato', em: '🌳' },
     { lv: 3, title: 'Il castello dei pony', em: '🏰' },
+    { lv: 4, title: 'Il mondo grande', em: '🌍' },
+    { lv: 5, title: 'Il castello delle storie', em: '📖' },
   ];
 
   // tip: la regoletta del capitolo, spiegata da Stella la pony. ex: esempi da ascoltare [inglese, italiano].
@@ -41,6 +43,17 @@
     { id: 'dove', lv: 3, title: 'Dov\'è?', em: '📦', tip: T('In, on, under', 'In = dentro. On = sopra. Under = sotto.', [['in the box', 'dentro la scatola'], ['on the bed', 'sopra il letto'], ['under the table', 'sotto il tavolo']]) },
     { id: 'mio', lv: 3, title: 'Mio, suo', em: '🫶', tip: T('My, his, her', 'My = mio. His = di lui, her = di lei. Stella è una lei, Fiocco è un lui!', [['her name is Stella', 'il suo nome è Stella'], ['his name is Fiocco', 'il suo nome è Fiocco']]) },
     { id: 'giornata', lv: 3, title: 'La mia giornata', em: '🌅', tip: T('Buongiorno e buonanotte', 'Good morning si dice la mattina, good night la sera prima della nanna.', [['Good morning!', 'buongiorno!'], ['Good night!', 'buonanotte!']]) },
+
+    { id: 'mondo', lv: 4, title: 'Animali del mondo', em: '🦁', tip: T('A o an?', 'Davanti a una parola che inizia con a, e, i, o, u si dice an invece di a: an elephant, an owl.', [['a lion', 'un leone'], ['an elephant', 'un elefante'], ['an owl', 'un gufo']]) },
+    { id: 'settimana', lv: 4, title: 'I giorni', em: '📅', tip: T('Giorni con la maiuscola', 'In inglese i giorni della settimana si scrivono sempre con la lettera maiuscola.', [['on Monday', 'di lunedì'], ['See you on Friday!', 'ci vediamo venerdì!']]) },
+    { id: 'stagioni', lv: 4, title: 'Le stagioni', em: '🍂', tip: T('D\'estate, d\'inverno', 'Per dire "d\'estate" si dice in summer. "D\'inverno" si dice in winter.', [['in summer', 'd\'estate'], ['in winter', 'd\'inverno']]) },
+    { id: 'pappa2', lv: 4, title: 'Buon appetito', em: '🍕', tip: T('Mi piace, non mi piace', 'I like = mi piace. I don\'t like = non mi piace.', [['I like pizza', 'mi piace la pizza'], ['I don\'t like cheese', 'non mi piace il formaggio']]) },
+    { id: 'scuderia', lv: 4, title: 'In scuderia', em: '🐎', tip: T('La s di he e she', 'Quando parli di lui, di lei o di un animale, il verbo prende una s: I eat, ma the horse eats.', [['I eat', 'io mangio'], ['the horse eats', 'il cavallo mangia'], ['the pony sleeps', 'il pony dorme']]) },
+
+    { id: 'confronti', lv: 5, title: 'Più grande!', em: '📏', tip: T('Più grande di...', 'Per confrontare si aggiunge -er e poi than: big diventa bigger than, cioè "più grande di".', [['bigger than', 'più grande di'], ['smaller than', 'più piccolo di'], ['faster than', 'più veloce di']]) },
+    { id: 'domande2', lv: 5, title: 'Facciamo domande', em: '❓', tip: T('Do e does', 'Le domande spesso iniziano con do: Do you like pizza? Con he e she si usa does: Does she have a pony?', [['Do you like pizza?', 'ti piace la pizza?'], ['Does she have a pony?', 'lei ha un pony?']]) },
+    { id: 'ieri', lv: 5, title: 'Ieri', em: '⏮️', tip: T('Il passato', 'Per raccontare cosa è successo: play diventa played. Alcuni verbi cambiano tutti: go → went, see → saw, is → was.', [['I played', 'ho giocato'], ['we went', 'siamo andati'], ['it was', 'era']]) },
+    { id: 'storie', lv: 5, title: 'Le storie', em: '📖', tip: T('Leggere una storia', 'Leggi la storia frase per frase: tocca ogni frase per sentirla. Poi rispondi alle domande. Non serve capire ogni parola!', [['Once upon a time', 'C\'era una volta'], ['The end', 'Fine']]) },
   ];
 
   const items = [];
@@ -274,6 +287,109 @@
   p('giornata', 'I go to school', 'vado a scuola', 'ài góu tu skùul', '🏫');
   p('giornata', 'I play with my friends', 'gioco con i miei amici', 'ài plèi uìdh mài frènds', '🤝');
   p('giornata', 'Good night!', 'buonanotte!', 'gud nàit', '😴');
+
+  // ---------- Livello 4: il mondo grande ----------
+  w('mondo', 'lion', 'leone', 'làion', '🦁', 'Il re della savana!');
+  w('mondo', 'tiger', 'tigre', 'tàiger', '🐯');
+  w('mondo', 'giraffe', 'giraffa', 'giràf', '🦒', 'Il collo più lungo del mondo.');
+  w('mondo', 'monkey', 'scimmia', 'mànki', '🐒');
+  w('mondo', 'zebra', 'zebra', 'zìbra', '🦓', 'Quasi uguale, ma si dice "zìbra".');
+  w('mondo', 'penguin', 'pinguino', 'pènguin', '🐧');
+  w('mondo', 'dolphin', 'delfino', 'dòlfin', '🐬');
+  w('mondo', 'kangaroo', 'canguro', 'kengarùu', '🦘', 'Salta come Fiocco, ma molto più in alto!');
+
+  w('settimana', 'Monday', 'lunedì', 'màndei', 'LUN', 'Moon-day: il giorno della luna.');
+  w('settimana', 'Tuesday', 'martedì', 'tiùsdei', 'MAR');
+  w('settimana', 'Wednesday', 'mercoledì', 'uènsdei', 'MER', 'La "d" in mezzo non si legge!');
+  w('settimana', 'Thursday', 'giovedì', 'thèrsdei', 'GIO');
+  w('settimana', 'Friday', 'venerdì', 'fràidei', 'VEN');
+  w('settimana', 'Saturday', 'sabato', 'sèterdei', 'SAB');
+  w('settimana', 'Sunday', 'domenica', 'sàndei', 'DOM', 'Sun-day: il giorno del sole.');
+
+  w('stagioni', 'spring', 'primavera', 'spring', '🌷');
+  w('stagioni', 'summer', 'estate', 'sàmer', '🏖️');
+  w('stagioni', 'autumn', 'autunno', 'òotum', '🍂', 'La "n" alla fine non si legge.');
+  w('stagioni', 'winter', 'inverno', 'uìnter', '⛄');
+  p('stagioni', 'I love summer', 'adoro l\'estate', 'ài lav sàmer', '😎');
+  p('stagioni', 'It is cold in winter', 'd\'inverno fa freddo', 'it is kóuld in uìnter', '🥶');
+
+  w('pappa2', 'pizza', 'pizza', 'pìtsa', '🍕', 'Uguale all\'italiano!');
+  w('pappa2', 'pasta', 'pasta', 'pàsta', '🍝');
+  w('pappa2', 'ice cream', 'gelato', 'àis krìim', '🍦', 'Ice = ghiaccio, cream = crema: crema ghiacciata!');
+  w('pappa2', 'egg', 'uovo', 'èg', '🥚');
+  w('pappa2', 'cheese', 'formaggio', 'cìis', '🧀', 'Si dice "cheese" quando fai una foto!');
+  w('pappa2', 'chocolate', 'cioccolato', 'ciòklet', '🍫');
+  w('pappa2', 'juice', 'succo', 'giùus', '🧃');
+  w('pappa2', 'sandwich', 'panino', 'sènuic', '🥪');
+
+  p('scuderia', 'The horse eats hay', 'il cavallo mangia il fieno', 'dhe hòrs ìits hèi', '🌾', 'eats con la s: il cavallo è un "lui".');
+  p('scuderia', 'I brush my pony', 'spazzolo il mio pony', 'ài brasc mài pòuni', '🐴✨');
+  p('scuderia', 'The pony sleeps in the stable', 'il pony dorme nella stalla', 'dhe pòuni slìips in dhe stèibol', '🐴💤');
+  p('scuderia', 'Let\'s go for a ride!', 'andiamo a cavalcare!', 'lèts góu for e ràid', '🏇');
+  p('scuderia', 'My horse can jump very high', 'il mio cavallo salta molto in alto', 'mài hòrs ken giamp vèri hài', '🐎');
+  p('scuderia', 'Good girl, Stella!', 'brava, Stella!', 'gud gherl, Stella', '⭐');
+
+  // ---------- Livello 5: il castello delle storie ----------
+  p('confronti', 'The horse is bigger than the dog', 'il cavallo è più grande del cane', 'dhe hòrs is bìgher dhen dhe dòg', '🐴🐶');
+  p('confronti', 'The mouse is smaller than the cat', 'il topo è più piccolo del gatto', 'dhe màus is smòoler dhen dhe kèt', '🐭🐱');
+  p('confronti', 'A car is faster than a bike', 'una macchina è più veloce di una bici', 'e kàar is fàster dhen e bàik', '🚗🚲');
+  p('confronti', 'I am taller than my sister', 'sono più alta di mia sorella', 'ài em tòoler dhen mài sìster', '👧');
+  p('confronti', 'Who is the best?', 'chi è il più bravo?', 'hù is dhe bèst', '🏆', 'best = il migliore.');
+
+  p('domande2', 'Do you like pizza?', 'ti piace la pizza?', 'du iù làik pìtsa', '🍕');
+  p('domande2', 'No, I don\'t', 'no', 'nóu, ài dóunt', '👎', 'Si risponde così a "Do you like...?" quando la risposta è no.');
+  p('domande2', 'Does she have a pony?', 'lei ha un pony?', 'das sci hèv e pòuni', '🐴');
+  p('domande2', 'Where do you live?', 'dove abiti?', 'uèar du iù liv', '🏠');
+  p('domande2', 'What is your favourite colour?', 'qual è il tuo colore preferito?', 'uòt is iòr fèivorit kàlor', '🎨');
+
+  p('ieri', 'I played in the park', 'ho giocato al parco', 'ài plèid in dhe pàrk', '🛝', 'play + ed = played.');
+  p('ieri', 'We went to the beach', 'siamo andati in spiaggia', 'uì uènt tu dhe bìic', '🏝️', 'went è il passato di go.');
+  p('ieri', 'The pony was happy', 'il pony era felice', 'dhe pòuni uòs hèpi', '🦄');
+  p('ieri', 'I saw a rabbit', 'ho visto un coniglio', 'ài sòo e rèbit', '🐇', 'saw è il passato di see.');
+  p('ieri', 'It was a great day!', 'è stata una giornata bellissima!', 'it uòs e grèit dèi', '🌈');
+
+  // Storie: si leggono frase per frase, poi si risponde a domande. a = indice della risposta giusta in opts.
+  const story = (en, it, pr, em, lines, qs) => items.push({ id: 's-' + slug(en), u: 'storie', k: 's', en, it, pr, em, lines, qs });
+  story('Stella and the carrot', 'Stella e la carota', 'Stella end dhe kèrot', '🥕', [
+    ['Stella is a white pony.', 'Stella è una pony bianca.'],
+    ['She is very hungry.', 'Ha tanta fame.'],
+    ['Fiocco gives her a big carrot.', 'Fiocco le dà una grande carota.'],
+    ['Now Stella is happy!', 'Ora Stella è felice!'],
+  ], [
+    { q: 'What colour is Stella?', it: 'Di che colore è Stella?', opts: ['white', 'black', 'brown'], a: 0 },
+    { q: 'What does Fiocco give her?', it: 'Cosa le dà Fiocco?', opts: ['a carrot', 'an apple', 'a cake'], a: 0 },
+    { q: 'How is Stella at the end?', it: 'Come sta Stella alla fine?', opts: ['happy', 'sad', 'angry'], a: 0 },
+  ]);
+  story('A day at the beach', 'Una giornata al mare', 'e dèi et dhe bìic', '🏖️', [
+    ['Babi goes to the beach with her mum.', 'Babi va al mare con la sua mamma.'],
+    ['It is hot and sunny.', 'Fa caldo e c\'è il sole.'],
+    ['Babi swims in the sea.', 'Babi nuota nel mare.'],
+    ['Then she eats an ice cream.', 'Poi mangia un gelato.'],
+  ], [
+    { q: 'Who goes to the beach with Babi?', it: 'Chi va al mare con Babi?', opts: ['her mum', 'her dad', 'her friend'], a: 0 },
+    { q: 'What is the weather like?', it: 'Che tempo fa?', opts: ['hot and sunny', 'cold', 'rainy'], a: 0 },
+    { q: 'What does Babi eat?', it: 'Cosa mangia Babi?', opts: ['an ice cream', 'a pizza', 'a sandwich'], a: 0 },
+  ]);
+  story('The lost bunny', 'Il coniglietto perso', 'dhe lòst bàni', '🐰', [
+    ['Fiocco is lost in the garden.', 'Fiocco si è perso in giardino.'],
+    ['He is scared.', 'Ha paura.'],
+    ['Babi looks under the tree.', 'Babi guarda sotto l\'albero.'],
+    ['Fiocco is there! Babi gives him a big hug.', 'Fiocco è lì! Babi gli dà un grande abbraccio.'],
+  ], [
+    { q: 'Where is Fiocco lost?', it: 'Dove si è perso Fiocco?', opts: ['in the garden', 'at school', 'in the kitchen'], a: 0 },
+    { q: 'How does Fiocco feel?', it: 'Come si sente Fiocco?', opts: ['scared', 'happy', 'hungry'], a: 0 },
+    { q: 'Where is Fiocco?', it: 'Dov\'è Fiocco?', opts: ['under the tree', 'on the bed', 'in the box'], a: 0 },
+  ]);
+  story('The birthday party', 'La festa di compleanno', 'dhe bèrthdei pàrti', '🎂', [
+    ['Today is Grandma\'s birthday.', 'Oggi è il compleanno della nonna.'],
+    ['There is a big chocolate cake.', 'C\'è una grande torta al cioccolato.'],
+    ['Everybody sings Happy Birthday.', 'Tutti cantano Tanti auguri.'],
+    ['Grandma is very happy!', 'La nonna è felicissima!'],
+  ], [
+    { q: 'Whose birthday is it?', it: 'Di chi è il compleanno?', opts: ['Grandma', 'Babi', 'Stella'], a: 0 },
+    { q: 'What cake is there?', it: 'Che torta c\'è?', opts: ['chocolate', 'strawberry', 'carrot'], a: 0 },
+    { q: 'What do they sing?', it: 'Cosa cantano?', opts: ['Happy Birthday', 'Hello', 'Good night'], a: 0 },
+  ]);
 
   root.BABI_COURSE = { levels, units, items };
   if (typeof module === 'object' && module.exports) module.exports = root.BABI_COURSE;

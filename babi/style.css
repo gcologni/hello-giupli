@@ -240,6 +240,22 @@ textarea { width: 100%; min-height: 84px; border-radius: 14px; border: 2px solid
 .level-banner.lv1 { background: linear-gradient(120deg, #7fd38a, var(--meadow)); }
 .level-banner.lv2 { background: linear-gradient(120deg, #4fb38a, #2f8a6a); }
 .level-banner.lv3 { background: linear-gradient(120deg, #b48be8, var(--lilac)); }
+.level-banner.lv4 { background: linear-gradient(120deg, #ffb35c, var(--carrot)); }
+.level-banner.lv5 { background: linear-gradient(120deg, #f58bb4, #c94580); }
+.story { display: grid; gap: 8px; text-align: left; }
+.story-title { display: flex; align-items: center; gap: 10px; font-size: 24px; color: var(--berry); }
+.story-title span { font-size: 36px; }
+.story-line { border: 0; border-radius: 16px; background: var(--card); padding: 10px 14px; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; text-align: left; box-shadow: 0 4px 0 #f0d3df; }
+.story-line .sp { grid-row: span 2; font-size: 20px; align-self: center; }
+.story-line b { font-size: 21px; color: var(--ink); }
+.story-line small { font-size: 15px; color: var(--muted); }
+.story-line.reading { outline: 3px solid var(--pink); }
+/* Nelle domande la storia resta solo in inglese: la traduzione si vede nella prima lettura. */
+.story.hard small { display: none; }
+.question { display: grid; gap: 4px; justify-items: center; }
+.question b { font-size: 26px; color: var(--ink); }
+.question span { color: var(--muted); }
+.question .audio-btn { margin-top: 6px; }
 .level-banner.closed { filter: grayscale(.6); opacity: .7; }
 .level-banner .le { font-size: 40px; line-height: 1; }
 .level-banner small { display: block; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }

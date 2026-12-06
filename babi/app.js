@@ -101,7 +101,7 @@
   function ensureCard(id) { if (!S.cards[id]) { S.cards[id] = SRS.newCard(tick()); save(); } }
   const firstWord = (s) => s.split(/[ ,(]/)[0].toLowerCase();
   function distractors(it, n) {
-    const ok = (x) => x.id !== it.id && !!x.k === !!it.k && x.pr !== it.pr && firstWord(x.it) !== firstWord(it.it) && x.em !== it.em;
+    const ok = (x) => x.id !== it.id && (x.k || '') === (it.k || '') && x.pr !== it.pr && firstWord(x.it) !== firstWord(it.it) && x.em !== it.em;
     const pool = items.filter(ok);
     const unit = shuffle(pool.filter((x) => x.u === it.u));
     const known = shuffle(pool.filter((x) => S.cards[x.id]));
@@ -394,6 +394,7 @@
     intro(st) {
       const it = byId[st.id];
       ensureCard(it.id);
+      if (it.k === 's') return storyIntro(it);
       return {
         html: `<div class="kicker">${it.k === 'p' ? 'Una frase nuova!' : 'Una parola nuova!'}</div>
           <div class="q"><div class="pic-xl" aria-hidden="true">${it.em}</div>
@@ -524,6 +525,51 @@
       };
     },
     spell(st) { return tileStep(byId[st.id], KIDS.letterTiles(byId[st.id].en, rng), '', 'Metti in ordine le lettere'); },
+    spellListen(st) {
+      const it = byId[st.id];
+      return tileStep(it, KIDS.letterTiles(it.en, rng, 2), '', 'Sfida: ascolta e scrivi la parola', { listenOnly: true, extra: 2 });
+    },
+    buildX(st) {
+      const it = byId[st.id];
+      const own = new Set(SRS.tiles(it.en).map((w) => w.toLowerCase()));
+      const pool = [];
+      items.forEach((x) => { if (x.k === 'p' && x.id !== it.id) SRS.tiles(x.en).forEach((w) => { const lw = w.toLowerCase(); if (!own.has(lw) && !pool.includes(lw)) pool.push(lw); }); });
+      return tileStep(it, shuffle(SRS.tiles(it.en).concat(shuffle(pool).slice(0, 2))), ' ', 'Sfida: componi la frase', { extra: 2 });
+    },
+    sentencePic(st) {
+      const it = byId[st.id];
+      const opts = shuffle([it, ...distractors(it, 2)]);
+      return {
+        html: `<div class="kicker">Quale frase va con la figura?</div>
+          <div class="q"><div class="pic-xl" aria-hidden="true">${it.em}</div></div>
+          <div class="a"><div class="options">${opts.map((o) => `<button class="opt phrase" lang="en" data-id="${o.id}">${esc(o.en)}</button>`).join('')}</div></div>`,
+        bind() { bindOptions(it); },
+      };
+    },
+    storyQ(st) {
+      const it = byId[st.id];
+      const q = pick(it.qs);
+      const opts = shuffle(q.opts.map((o, i) => ({ o, ok: i === q.a })));
+      const right = q.opts[q.a];
+      return {
+        html: `<div class="kicker">Leggi la storia e rispondi</div>
+          <div class="q"><div class="story hard">${storyLines(it)}</div></div>
+          <div class="a"><div class="question"><b lang="en">${esc(q.q)}</b><span>${esc(q.it)}</span>
+            <button class="audio-btn" data-say="${esc(q.q)}">${ICON.speaker}Ascolta</button></div>
+          <div class="options">${opts.map((x) => `<button class="opt phrase" lang="en" data-ok="${x.ok ? 1 : 0}">${esc(x.o)}</button>`).join('')}</div></div>`,
+        bind() {
+          bindStory();
+          setTimeout(() => Voice.say(q.q), 300);
+          $$('#ex [data-ok]').forEach((b) => b.addEventListener('click', () => {
+            if (run.settled) return;
+            const ok = b.dataset.ok === '1';
+            b.classList.add(ok ? 'right' : 'wrong');
+            if (!ok) $('#ex [data-ok="1"]').classList.add('right');
+            settle(it, ok, `<span lang="en">${esc(q.q)}</span>: <b lang="en">${esc(right)}</b>`);
+          }));
+        },
+      };
+    },
     build(st) {
       const it = byId[st.id];
       const words = SRS.tiles(it.en);
@@ -570,15 +616,48 @@
     },
   };
 
-  /** Tessere da mettere in ordine: lettere per compitare, parole per le frasi. */
-  function tileStep(it, pieces, joiner, title) {
+  /** Una storia: ogni frase si tocca per ascoltarla, con la traduzione sotto. */
+  const storyLines = (it) => `<div class="story-title"><span aria-hidden="true">${it.em}</span><b lang="en">${esc(it.en)}</b></div>` +
+    it.lines.map(([en, itx], i) => `<button class="story-line" data-line="${i}"><span class="sp" aria-hidden="true">🔊</span><b lang="en">${esc(en)}</b><small>${esc(itx)}</small></button>`).join('');
+  function bindStory() {
+    $$('#ex [data-line]').forEach((b) => b.addEventListener('click', () => {
+      $$('#ex .story-line').forEach((x) => x.classList.remove('reading'));
+      b.classList.add('reading');
+      Voice.say(b.querySelector('b').textContent);
+    }));
+  }
+  function storyIntro(it) {
+    return {
+      html: `<div class="kicker">Una storia nuova!</div>
+        <div class="q"><div class="mascot-talk"><span class="m" aria-hidden="true">🐰</span><div class="bubble">Tocca ogni frase per sentirla. Poi Fiocco ti fa qualche domanda!</div></div>
+        <button class="btn soft" id="readAll">${ICON.speaker}Leggi tutta la storia</button></div>
+        <div class="a"><div class="story">${storyLines(it)}</div></div>`,
+      foot: '<button class="btn go block" id="go">Ho letto!</button>',
+      bind() {
+        bindStory();
+        $('#readAll').addEventListener('click', () => Voice.say(it.lines.map(([en]) => en).join(' ')));
+        $('#go').addEventListener('click', () => { sfx.hop(); next(); });
+      },
+    };
+  }
+
+  /**
+   * Tessere da mettere in ordine: lettere per compitare, parole per le frasi.
+   * opts.extra: tessere in più da scartare. opts.listenOnly: niente figura né traduzione, solo l'ascolto.
+   */
+  function tileStep(it, pieces, joiner, title, opts = {}) {
     const chosen = [];
-    const label = (w) => (joiner ? (['I', 'Babi', 'Stella', 'Fiocco'].includes(w) ? w : w.toLowerCase()) : w);
+    const names = ['I', 'Babi', 'Stella', 'Fiocco', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const label = (w) => (joiner ? (names.includes(w) ? w : w.toLowerCase()) : w);
+    const need = pieces.length - (opts.extra || 0);
+    const prompt = opts.listenOnly
+      ? `<button class="play-big" id="play" aria-label="Ascolta">${ICON.speaker}</button><button class="btn ghost" data-say="${esc(it.en)}" data-slow="1">🐢 Più piano</button>`
+      : `<div class="pic-lg" aria-hidden="true">${it.em}</div>
+        <div class="it-md">${esc(it.it)}</div>
+        <div class="audio-row"><button class="audio-btn" data-say="${esc(it.en)}">${ICON.speaker}Ascolta</button></div>`;
     return {
       html: `<div class="kicker">${title}</div>
-        <div class="q"><div class="pic-lg" aria-hidden="true">${it.em}</div>
-        <div class="it-md">${esc(it.it)}</div>
-        <div class="audio-row"><button class="audio-btn" data-say="${esc(it.en)}">${ICON.speaker}Ascolta</button></div></div>
+        <div class="q">${prompt}${opts.extra ? `<p class="say">Attenzione: ci sono ${opts.extra} ${joiner ? 'parole' : 'lettere'} in più!</p>` : ''}</div>
         <div class="a"><div class="build-ans" id="ans" aria-label="La tua risposta"></div>
         <div class="build-pool" id="pool">${pieces.map((w, i) => `<button class="tile" data-i="${i}" lang="en">${esc(label(w))}</button>`).join('')}</div></div>`,
       foot: '<button class="btn go block" id="check" disabled>Controlla</button>',
@@ -587,7 +666,7 @@
         const draw = () => {
           ans.innerHTML = chosen.map((i, k) => `<button class="tile" data-k="${k}" lang="en">${esc(label(pieces[i]))}</button>`).join('');
           $$('.tile', pool).forEach((b) => b.classList.toggle('used', chosen.includes(+b.dataset.i)));
-          check.disabled = chosen.length !== pieces.length;
+          check.disabled = opts.extra ? chosen.length === 0 : chosen.length !== need;
           $$('.tile', ans).forEach((b) => b.addEventListener('click', () => { if (!run.settled) { chosen.splice(+b.dataset.k, 1); draw(); } }));
         };
         $$('.tile', pool).forEach((b) => b.addEventListener('click', () => {
@@ -599,6 +678,7 @@
           const ok = SRS.normalize(said) === SRS.normalize(joiner ? it.en : it.en.toLowerCase());
           settle(it, ok, ok ? '' : `Hai scritto: ${esc(said)}`);
         });
+        if (opts.listenOnly) autoPlay(it);
         draw();
       },
     };

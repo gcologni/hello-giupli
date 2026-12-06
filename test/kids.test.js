@@ -104,9 +104,9 @@ test('i capitoli del primo livello tengono le stesse lezioni di prima: i progres
 
 test('tre livelli, ogni capitolo ha la sua regoletta con esempi e la sua gara', () => {
   const { levels } = require('../babi/data.js');
-  assert.deepEqual(levels.map((l) => l.lv), [1, 2, 3]);
+  assert.deepEqual(levels.map((l) => l.lv), [1, 2, 3, 4, 5]);
   units.forEach((u) => {
-    assert.ok([1, 2, 3].includes(u.lv), u.id);
+    assert.ok([1, 2, 3, 4, 5].includes(u.lv), u.id);
     assert.ok(u.tip && u.tip.title && u.tip.text && u.tip.ex.length, 'regoletta mancante: ' + u.id);
   });
   assert.equal(challenges.length, units.length);
@@ -167,9 +167,48 @@ test('esercizi giusti per livello di memoria', () => {
     assert.ok(['listen', 'en2pic'].includes(KIDS.exerciseFor(byId.fox, 0, r)));
     assert.ok(['listen', 'en2pic', 'count'].includes(KIDS.exerciseFor(byId.seven, 1, r)));
     assert.ok(['pic2en', 'truefalse'].includes(KIDS.exerciseFor(byId.fox, 2, r)));
-    assert.ok(['spell', 'pic2en', 'truefalse'].includes(KIDS.exerciseFor(byId.fox, 4, r)));
+    assert.ok(['spell', 'pic2en', 'truefalse'].includes(KIDS.exerciseFor(byId.fox, 3, r)));
+    assert.ok(['spellListen', 'spell', 'pic2en', 'truefalse'].includes(KIDS.exerciseFor(byId.fox, 4, r)));
     assert.ok(['pic2en', 'truefalse'].includes(KIDS.exerciseFor(byId.butterfly, 4, r)), 'parole lunghe: niente lettere');
     assert.equal(KIDS.exerciseFor(byId['p-two-cats'], 0, r), 'listenP');
-    assert.ok(['gap', 'build'].includes(KIDS.exerciseFor(byId['p-two-cats'], 3, r)));
+    assert.ok(['gap', 'build', 'sentencePic'].includes(KIDS.exerciseFor(byId['p-two-cats'], 3, r)));
+    assert.ok(['buildX', 'gap', 'sentencePic'].includes(KIDS.exerciseFor(byId['p-two-cats'], 5, r)));
+    assert.equal(KIDS.exerciseFor(byId['s-the-lost-bunny'], 0, r), 'storyQ');
   }
+});
+
+test('livelli 4 e 5: le 56 lezioni già fatte restano identiche e le nuove vengono dopo', () => {
+  const old = units.filter((u) => u.lv <= 3);
+  const oldLessons = KIDS.makeLessons(old, items.filter((i) => old.some((u) => u.id === i.u)));
+  assert.equal(oldLessons.length, 56);
+  oldLessons.forEach((l, k) => assert.deepEqual(lessons[k].ids, l.ids));
+  assert.ok(lessons.length > 56);
+  const done = {}; oldLessons.forEach((l) => { done[l.n] = 3; });
+  assert.equal(KIDS.unlockedCount({ done }, lessons), 57, 'Babi riparte dalla prima lezione nuova');
+  assert.equal(units.find((u) => u.id === lessons[56].u).lv, 4);
+});
+
+test('storie: ogni storia ha frasi tradotte e domande con risposta valida', () => {
+  const stories = items.filter((i) => i.k === 's');
+  assert.equal(stories.length, 4);
+  stories.forEach((st) => {
+    assert.ok(st.lines.length >= 3 && st.lines.every(([en, it]) => en && it));
+    assert.ok(st.qs.length >= 2);
+    st.qs.forEach((q) => { assert.ok(q.q && q.it && q.opts.length === 3 && q.opts[q.a]); assert.equal(new Set(q.opts).size, 3); });
+  });
+});
+
+test('le storie non finiscono nel gioco delle coppie e partono con la lettura', () => {
+  const lesson = lessons.find((l) => l.ids.some((id) => byId[id].k === 's'));
+  const state = { cards: {} };
+  const plan = KIDS.planLesson(state, lesson, items, 0);
+  const steps = KIDS.buildSteps(plan, state, byId, seeded(4));
+  steps.filter((s) => s.t === 'match').forEach((s) => s.ids.forEach((id) => assert.ok(!byId[id].k)));
+  steps.filter((s) => s.id && byId[s.id].k === 's' && s.t !== 'intro').forEach((s) => assert.equal(s.t, 'storyQ'));
+});
+
+test('lettere in più: la parola giusta c\'è tutta, più le lettere da scartare', () => {
+  const t = KIDS.letterTiles('pony', seeded(7), 2);
+  assert.equal(t.length, 6);
+  'pony'.split('').forEach((c) => assert.ok(t.includes(c)));
 });

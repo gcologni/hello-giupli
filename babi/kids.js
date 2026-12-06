@@ -11,7 +11,9 @@
   const CHALLENGE_SIZE = 8;
   const STICKERS = ['🐴', '🐰', '🦄', '🥕', '🐇', '🌈', '🎠', '🍎', '⭐', '🐣', '🦋', '🌸', '🍓', '🎀', '🐱', '🐶', '🐑', '🐥', '🌻', '🍦',
     '🧁', '🐞', '🦔', '🐿️', '🐢', '🦊', '🐼', '🐨', '🦒', '👑', '🐎', '🦢', '🦩', '🐠', '🐬', '🦭', '🐧', '🦉', '🐝', '🍄',
-    '🌷', '🍒', '🍉', '🍩', '🍭', '🎈', '🪁', '🎨', '🧸', '🪅', '💎', '🔮', '🏰', '🌙', '☀️', '❄️', '🍀', '🐉', '🌺', '🏆'];
+    '🌷', '🍒', '🍉', '🍩', '🍭', '🎈', '🪁', '🎨', '🧸', '🪅', '💎', '🔮', '🏰', '🌙', '☀️', '❄️', '🍀', '🐉', '🌺', '🏆',
+    '🦁', '🐯', '🦓', '🐒', '🐘', '🦛', '🦘', '🐊', '🐳', '🦈', '🐙', '🦀', '🐌', '🦗', '🕊️', '🦚', '🦜', '🐓', '🦃', '🐐',
+    '🍋', '🍇', '🍑', '🥝', '🍪', '🎂', '🍰', '🧃', '🎁', '🎪', '🎡', '🎢', '🚂', '⛵', '🚁', '🚀', '🌟', '🌞', '🌊', '🏅'];
   const COUNT_PICS = ['🐰', '🐴', '🥕', '🍎', '⭐', '🦋', '🌸', '🐣', '🍓', '🎈'];
   // Parole troppo piccole per il "completa la frase": si nasconde una parola che conta.
   const GAP_SKIP = new Set(['a', 'the', 'is', 'i', 'am', 'my', 'to', 'in', 'on', 'it', 'you', 'do', 'can', 'his', 'her', 'with', 'are', 'of', 'this']);
@@ -98,18 +100,25 @@
 
   /** Esercizio adatto a quanto bene Babi conosce la parola: prima riconosce, poi sceglie, poi scrive e completa. */
   function exerciseFor(item, box, rng) {
+    if (item.k === 's') return 'storyQ';
+    const r = rng();
     if (item.k === 'p') {
       if (box <= 1) return 'listenP';
-      return canGap(item) && rng() < 0.5 ? 'gap' : 'build';
+      if (box === 2) return r < 0.5 ? 'build' : 'sentencePic';
+      if (box === 3) return canGap(item) && r < 0.4 ? 'gap' : r < 0.7 ? 'build' : 'sentencePic';
+      // Sfide più difficili: frase con parole in più da scartare.
+      return r < 0.45 ? 'buildX' : canGap(item) && r < 0.75 ? 'gap' : 'sentencePic';
     }
-    if (item.num && box >= 1 && rng() < 0.5) return 'count';
-    if (box <= 1) return rng() < 0.5 ? 'listen' : 'en2pic';
-    if (box === 2) return rng() < 0.6 ? 'pic2en' : 'truefalse';
-    const r = rng();
-    if (canSpell(item) && r < 0.45) return 'spell';
-    return r < 0.75 ? 'pic2en' : 'truefalse';
+    if (item.num && box >= 1 && r < 0.5) return 'count';
+    if (box <= 1) return r < 0.5 ? 'listen' : 'en2pic';
+    if (box === 2) return r < 0.6 ? 'pic2en' : 'truefalse';
+    if (box === 3) return canSpell(item) && r < 0.45 ? 'spell' : r < 0.75 ? 'pic2en' : 'truefalse';
+    // Sfide più difficili: compone la parola solo ascoltandola, senza figura.
+    if (canSpell(item) && r < 0.5) return 'spellListen';
+    if (canSpell(item) && r < 0.7) return 'spell';
+    return r < 0.85 ? 'pic2en' : 'truefalse';
   }
-  const easyFor = (item) => (item.k === 'p' ? 'listenP' : 'listen');
+  const easyFor = (item) => (item.k === 's' ? 'storyQ' : item.k === 'p' ? 'listenP' : 'listen');
 
   const stepIds = (s) => (s.ids ? s.ids : s.id ? [s.id] : []);
   const clash = (a, b) => !!a && !!b && b.t !== 'intro' && a.t !== 'match' && b.t !== 'match' && stepIds(a).some((id) => stepIds(b).includes(id));
@@ -133,16 +142,17 @@
       if (opts.firstOfUnit && opts.firstOfUnit.has(it.id)) steps.push({ t: 'tip', u: it.u });
       steps.push({ t: 'intro', id: it.id });
       steps.push({ t: easyFor(it), id: it.id });
-      if (i > 0) steps.push({ t: fresh[i - 1].k === 'p' ? 'listenP' : 'en2pic', id: fresh[i - 1].id });
+      if (i > 0) steps.push({ t: fresh[i - 1].k ? easyFor(fresh[i - 1]) : 'en2pic', id: fresh[i - 1].id });
     });
-    const freshWords = fresh.filter((x) => x.k !== 'p');
-    const boost = opts.challenge ? 2 : 0;
+    const freshWords = fresh.filter((x) => !x.k);
+    // Nelle gare gli esercizi partono dal livello difficile.
+    const boost = opts.challenge ? 3 : 0;
     const mixed = plan.review.map((id) => {
       const box = (cards[id] && cards[id].box) || 0;
       return { t: exerciseFor(byId[id], Math.max(box, boost), rng), id };
     });
-    fresh.forEach((it) => mixed.push({ t: it.k === 'p' ? 'build' : 'pic2en', id: it.id }));
-    const reviewWords = plan.review.filter((id) => byId[id].k !== 'p');
+    fresh.forEach((it) => mixed.push({ t: it.k === 's' ? 'storyQ' : it.k === 'p' ? 'build' : 'pic2en', id: it.id }));
+    const reviewWords = plan.review.filter((id) => !byId[id].k);
     if (freshWords.length >= 3) mixed.push({ t: 'match', ids: freshWords.slice(0, 4).map((x) => x.id) });
     else if (reviewWords.length >= 3) mixed.push({ t: 'match', ids: SRS.shuffle(reviewWords.slice(), rng).slice(0, 4) });
     spreadOut(SRS.shuffle(mixed, rng), steps[steps.length - 1], rng);
@@ -156,9 +166,13 @@
     return miss <= 1 ? 3 : miss <= 3 ? 2 : 1;
   }
 
-  /** Lettere mescolate, mai nell'ordine giusto. */
-  function letterTiles(word, rng) {
+  /** Lettere mescolate, mai nell'ordine giusto. extra: lettere in più da scartare. */
+  function letterTiles(word, rng, extra = 0) {
     const letters = word.toLowerCase().split('');
+    if (extra) {
+      const abc = 'abcdefghilmnoprstu'.split('').filter((c) => !letters.includes(c));
+      return SRS.shuffle(letters.concat(SRS.shuffle(abc, rng).slice(0, extra)), rng);
+    }
     let out = letters.slice();
     for (let i = 0; i < 20 && out.join('') === letters.join(''); i++) out = SRS.shuffle(letters.slice(), rng);
     if (out.join('') === letters.join('')) out = letters.slice().reverse();
