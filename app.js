@@ -117,7 +117,7 @@
 
   /** Scelte sbagliate plausibili: prima parole già viste, poi dello stesso capitolo. Mai sinonimi o parole che suonano uguali. */
   function distractors(it, n) {
-    const ok = (x) => x.id !== it.id && !!x.k === !!it.k && x.pr !== it.pr && firstWord(x.it) !== firstWord(it.it) && x.en.toLowerCase() !== it.en.toLowerCase();
+    const ok = (x) => x.id !== it.id && (x.k || '') === (it.k || '') && x.pr !== it.pr && firstWord(x.it) !== firstWord(it.it) && x.en.toLowerCase() !== it.en.toLowerCase();
     const pool = items.filter(ok);
     const known = shuffle(pool.filter((x) => S.cards[x.id]));
     const unit = shuffle(pool.filter((x) => x.u === it.u));
@@ -184,7 +184,8 @@
       lesson = `<section class="today">
         <h2>Fatto anche oggi!</h2>
         <p>Le parole si fissano meglio dormendoci sopra. Ci vediamo domani.</p>
-        ${introduced().length ? '<button class="btn white block" id="extra">Ripasso extra, 3 minuti</button>' : ''}
+        ${SRS.planSession(S, items, t, { mode: 'more' }).fresh.length ? '<button class="btn white block" id="more">Altre parole nuove</button>' : ''}
+        ${introduced().length ? '<button class="btn ghost-white block" id="extra">Ripasso extra, 3 minuti</button>' : ''}
       </section>`;
     }
 
@@ -255,6 +256,7 @@
     bindTabs();
     const s = $('#start'); if (s) s.addEventListener('click', () => startSession('normal'));
     const x = $('#extra'); if (x) x.addEventListener('click', () => startSession('extra'));
+    const mo = $('#more'); if (mo) mo.addEventListener('click', () => startSession('more'));
     const rc = $('#recover'); if (rc) rc.addEventListener('click', () => startSession('recover', missed));
   }
 
@@ -390,14 +392,15 @@
   }
 
   /** Registra la risposta. Solo il primo tentativo del giorno cambia la memoria della parola. */
-  function settle(it, ok, note) {
+  function settle(it, ok, note, hinted) {
     if (run.settled) return;
     run.settled = true;
     run.answers += 1; if (ok) run.ok += 1;
     if (!run.graded.has(it.id)) {
       run.graded.add(it.id);
       ensureCard(it.id);
-      if (run.mode === 'normal' || !ok) S.cards[it.id] = SRS.grade(S.cards[it.id], ok, today());
+      const counts = run.mode === 'normal' || run.mode === 'more';
+      if (counts || !ok) S.cards[it.id] = SRS.grade(S.cards[it.id], ok, today(), !!hinted);
       save();
     }
     if (!ok) {
@@ -495,6 +498,28 @@
     return shuffle(pool).slice(0, n);
   }
 
+  /** Battute del dialogo: ognuna si tocca per ascoltarla. */
+  const dialogLines = (it) => `<div class="dialog-title"><span aria-hidden="true">${it.em}</span><b lang="en">${esc(it.en)}</b><small>${esc(it.it)}</small></div>` +
+    it.lines.map(([who, en, itx], i) => `<button class="dialog-line ${who === 'Giupli' ? 'me' : ''}" data-line="${i}"><span class="who">${esc(who)}</span><b lang="en">${esc(en)}</b><small>${esc(itx)}</small></button>`).join('');
+  function bindDialog(it) {
+    $$('#ex [data-line]').forEach((b) => b.addEventListener('click', () => {
+      $$('#ex .dialog-line').forEach((x) => x.classList.remove('reading'));
+      b.classList.add('reading');
+      Voice.say(it.lines[+b.dataset.line][1]);
+    }));
+    const all = $('#playAll'); if (all) all.addEventListener('click', () => Voice.say(it.lines.map((l) => l[1]).join(' ')));
+  }
+  function dialogIntro(it) {
+    return {
+      html: `<div class="kicker">Dialogo nuovo</div>
+        <p class="say">Ascolta una battuta alla volta, poi tutto insieme. Dopo ti faccio qualche domanda.</p>
+        <div class="dialog">${dialogLines(it)}</div>
+        <button class="btn soft" id="playAll">${ICON.speaker}Ascolta tutto il dialogo</button>`,
+      foot: '<button class="btn primary block" id="go">Ho ascoltato</button>',
+      bind() { bindDialog(it); $('#go').addEventListener('click', next); },
+    };
+  }
+
   const STEPS = {
     tip(st) {
       const u = unitById[st.u];
@@ -552,14 +577,16 @@
           const inp = $('#answer');
           const p = () => Voice.say(it.en);
           $('#play').addEventListener('click', p); setTimeout(p, 300);
-          $('#help').addEventListener('click', () => { $('#hint').innerHTML = `Vuol dire: <b>${esc(it.it)}</b>`; Voice.say(it.en, true); });
+          let hinted = false;
+          $('#help').addEventListener('click', () => { hinted = true; $('#hint').innerHTML = `Vuol dire: <b>${esc(it.it)}</b>`; Voice.say(it.en, true); });
           $('#dunno').addEventListener('click', () => settle(it, false));
           const check = () => {
             if (run.settled) return;
             if (!inp.value.trim()) { inp.focus(); return; }
             const r = SRS.checkTyped(inp.value, it.en);
-            if (r === 'exact') settle(it, true);
-            else if (r === 'close') settle(it, true, `Quasi perfetto! Si scrive <b>${esc(it.en)}</b>.`);
+            const hintNote = hinted ? ' Con l\'aiutino conta, ma la ripassi domani.' : '';
+            if (r === 'exact') settle(it, true, hintNote, hinted);
+            else if (r === 'close') settle(it, true, `Quasi perfetto! Si scrive <b>${esc(it.en)}</b>.${hintNote}`, hinted);
             else settle(it, false, `Hai scritto: ${esc(inp.value)}`);
           };
           $('#check').addEventListener('click', check);
@@ -571,6 +598,7 @@
     intro(st) {
       const it = byId[st.id];
       ensureCard(it.id);
+      if (it.k === 's') return dialogIntro(it);
       return {
         html: `<div class="kicker">${it.k === 'p' ? 'Frase nuova' : 'Parola nuova'}</div>
           <div class="emoji-xl" aria-hidden="true">${it.em}</div>
@@ -633,15 +661,94 @@
       };
     },
 
+    translate(st) {
+      const it = byId[st.id];
+      let hinted = false;
+      return {
+        html: `<div class="kicker">Traduci la frase</div>
+          <div class="emoji-lg" aria-hidden="true">${it.em}</div>
+          <div class="it-lg">${esc(it.it)}</div>
+          <div class="field"><input id="answer" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="La frase in inglese">
+          <div class="hint" id="hint">Scrivi tutta la frase in inglese. Vanno bene anche le forme corte come I'm o don't.</div></div>`,
+        foot: `<div class="row-btns"><button class="btn soft" id="help">Prima parola</button><button class="btn soft" id="dunno">Non lo so</button></div>
+          <button class="btn primary block" id="check">Controlla</button>`,
+        bind() {
+          const inp = $('#answer');
+          setTimeout(() => inp.focus(), 200);
+          $('#help').addEventListener('click', () => { hinted = true; $('#hint').innerHTML = `Inizia con <b lang="en">${esc(SRS.tiles(it.en)[0])}…</b>`; });
+          $('#dunno').addEventListener('click', () => settle(it, false));
+          const check = () => {
+            if (run.settled) return;
+            if (!inp.value.trim()) { inp.focus(); return; }
+            const r = SRS.checkTyped(inp.value, it.en);
+            const hintNote = hinted ? ' Con l\'aiutino conta, ma la ripassi domani.' : '';
+            if (r === 'exact') settle(it, true, hintNote, hinted);
+            else if (r === 'close') settle(it, true, `Quasi perfetto! Si scrive <b>${esc(it.en)}</b>.${hintNote}`, hinted);
+            else settle(it, false, `Hai scritto: ${esc(inp.value)}`);
+          };
+          $('#check').addEventListener('click', check);
+          inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+        },
+      };
+    },
+
+    reply(st) {
+      const it = byId[st.id];
+      const answer = byId[it.reply];
+      const others = shuffle(items.filter((x) => x.k === 'p' && x.id !== answer.id && x.id !== it.id && !x.reply && !/\?$/.test(x.en))).slice(0, 2);
+      const opts = shuffle([answer, ...others]);
+      return {
+        html: `<div class="kicker">Rispondi</div>
+          <div class="chat"><div class="bubble-q"><span class="who">Ti chiedono</span><b lang="en">${esc(it.en)}</b></div></div>
+          <div class="audio-row"><button class="audio-btn" data-say="${esc(it.en)}">${ICON.speaker}Ascolta</button></div>
+          <p class="say">Qual è la risposta giusta?</p>
+          <div class="options">${opts.map((o) => `<button class="opt en" lang="en" data-id="${o.id}">${esc(o.en)}</button>`).join('')}</div>`,
+        bind() {
+          setTimeout(() => Voice.say(it.en), 250);
+          $$('#ex .opt').forEach((b) => b.addEventListener('click', () => {
+            if (run.settled) return;
+            const ok = b.dataset.id === answer.id;
+            b.classList.add(ok ? 'right' : 'wrong');
+            if (!ok) { const r = $(`#ex .opt[data-id="${CSS.escape(answer.id)}"]`); if (r) r.classList.add('right'); }
+            settle(it, ok, `Alla domanda <b lang="en">${esc(it.en)}</b> si può rispondere <b lang="en">${esc(answer.en)}</b> (${esc(answer.it)}).`);
+          }));
+        },
+      };
+    },
+
+    storyQ(st) {
+      const it = byId[st.id];
+      const q = pick(it.qs);
+      const opts = shuffle(q.opts.map((o, i) => ({ o, ok: i === q.a })));
+      return {
+        html: `<div class="kicker">Ascolta il dialogo e rispondi</div>
+          <div class="dialog hard">${dialogLines(it)}</div>
+          <button class="btn soft" id="playAll">${ICON.speaker}Ascolta tutto il dialogo</button>
+          <div class="question"><b lang="en">${esc(q.q)}</b></div>
+          <div class="options">${opts.map((x) => `<button class="opt en" lang="en" data-ok="${x.ok ? 1 : 0}">${esc(x.o)}</button>`).join('')}</div>`,
+        bind() {
+          bindDialog(it);
+          $$('#ex [data-ok]').forEach((b) => b.addEventListener('click', () => {
+            if (run.settled) return;
+            const ok = b.dataset.ok === '1';
+            b.classList.add(ok ? 'right' : 'wrong');
+            if (!ok) $('#ex [data-ok="1"]').classList.add('right');
+            settle(it, ok, `<span lang="en">${esc(q.q)}</span> (${esc(q.it)}): <b lang="en">${esc(q.opts[q.a])}</b>`);
+          }));
+        },
+      };
+    },
+
     type(st) {
       const it = byId[st.id];
       let hints = 0;
+      const box = (card(it.id) && card(it.id).box) || 0;
       return {
         html: `<div class="kicker">Scrivilo in inglese</div>
           <div class="emoji-lg" aria-hidden="true">${it.em}</div>
           <div class="it-lg">${esc(it.it)}</div>
           <div class="field"><input id="answer" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="La tua risposta in inglese">
-          <div class="hint" id="hint">Si legge <b>${esc(it.pr)}</b></div></div>`,
+          <div class="hint" id="hint">${box <= 1 ? `Si legge <b>${esc(it.pr)}</b>` : 'Senza aiuti, ce la fai!'}</div></div>`,
         foot: `<div class="row-btns"><button class="btn soft" id="help">Aiutino</button><button class="btn soft" id="dunno">Non lo so</button></div>
           <button class="btn primary block" id="check">Controlla</button>`,
         bind() {
@@ -657,8 +764,9 @@
             if (run.settled) return;
             const r = SRS.checkTyped(inp.value, it.en);
             if (!inp.value.trim()) { inp.focus(); return; }
-            if (r === 'exact') settle(it, true);
-            else if (r === 'close') settle(it, true, `Quasi perfetto! Si scrive <b>${esc(it.en)}</b>.`);
+            const hintNote = hints ? ' Con l\'aiutino conta, ma la ripassi domani.' : '';
+            if (r === 'exact') settle(it, true, hintNote, hints > 0);
+            else if (r === 'close') settle(it, true, `Quasi perfetto! Si scrive <b>${esc(it.en)}</b>.${hintNote}`, hints > 0);
             else settle(it, false, `Hai scritto: ${esc(inp.value)}`);
           };
           $('#check').addEventListener('click', check);
@@ -751,6 +859,7 @@
     d.ok += run.ok; d.total += run.answers;
     d.minutes += Math.max(1, Math.round((Date.now() - run.start) / 60000));
     if (run.mode === 'normal') { d.done = true; d.fresh += run.plan.fresh.length; d.review += run.plan.review.length; }
+    else if (run.mode === 'more') { d.more = (d.more || 0) + 1; d.fresh += run.plan.fresh.length; }
     else d.extra = (d.extra || 0) + 1;
     S.days[t] = d;
     if (run.mode === 'recover' && typeof run.recoverDay === 'number') {
@@ -768,7 +877,7 @@
       ICON.heart().replace('<svg', `<svg style="left:${(i * 7.3) % 100}%;animation-duration:${3 + (i % 5) * 0.7}s;animation-delay:${(i % 7) * 0.25}s"`)).join('')}</div>
       <div class="wrap done">
         ${ICON.heart('big-heart')}
-        <h1>${r.mode === 'normal' ? 'Lezione <span>finita!</span>' : r.mode === 'recover' ? 'Giorno <span>recuperato!</span>' : 'Ripasso <span>fatto!</span>'}</h1>
+        <h1>${r.mode === 'normal' ? 'Lezione <span>finita!</span>' : r.mode === 'more' ? 'Parole nuove <span>imparate!</span>' : r.mode === 'recover' ? 'Giorno <span>recuperato!</span>' : 'Ripasso <span>fatto!</span>'}</h1>
         <p class="lead">${pct >= 85 ? 'Sei andata benissimo.' : pct >= 60 ? 'Brava! Gli errori di oggi tornano domani, così si fissano.' : 'Oggi era tosta, ma ce l\'hai fatta. È proprio così che si impara.'}</p>
         <section class="stats">
           <div class="stat"><b>${r.ok}/${r.answers}</b><span>risposte giuste</span></div>

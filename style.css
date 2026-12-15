@@ -266,6 +266,29 @@ textarea { width: 100%; min-height: 84px; border-radius: 14px; border: 2px solid
 .level-banner { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding: 14px 18px; border-radius: 22px; color: #fff; box-shadow: 0 10px 24px -16px rgba(140,29,79,.6); }
 .level-banner.lv1 { background: linear-gradient(120deg, #ff8db6, var(--pink)); }
 .level-banner.lv2 { background: linear-gradient(120deg, #a07ad8, var(--lilac)); }
+.level-banner.lv3 { background: linear-gradient(120deg, #e9708f, var(--berry)); }
+.btn.ghost-white { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.7); min-height: 48px; font-size: 16px; }
+.chat { display: grid; justify-items: start; }
+.bubble-q { background: var(--card); border-radius: 22px 22px 22px 6px; padding: 14px 18px; text-align: left; display: grid; gap: 4px; box-shadow: 0 10px 24px -16px rgba(140,29,79,.5); }
+.bubble-q .who { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--pink); }
+.bubble-q b { font: italic 700 28px/1.15 var(--display); color: var(--ink); }
+.dialog { display: grid; gap: 8px; text-align: left; }
+.dialog-title { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: baseline; }
+.dialog-title span { font-size: 30px; grid-row: span 2; align-self: center; }
+.dialog-title b { font: italic 700 24px var(--display); color: var(--berry); }
+.dialog-title small { font-size: 14px; color: var(--muted); }
+.dialog-line { border: 0; border-radius: 18px 18px 18px 6px; background: var(--card); padding: 10px 14px; display: grid; gap: 2px; text-align: left; max-width: 88%; justify-self: start; box-shadow: 0 6px 18px -14px rgba(140,29,79,.6); }
+.dialog-line.me { justify-self: end; border-radius: 18px 18px 6px 18px; background: var(--pink-soft); }
+.dialog-line .who { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--pink); }
+.dialog-line b { font-size: 17px; color: var(--ink); }
+.dialog-line small { font-size: 14px; color: var(--muted); }
+.dialog-line.reading { outline: 3px solid var(--pink); }
+/* Nelle domande il dialogo resta solo in inglese: la traduzione si vede nella prima lettura. */
+.dialog.hard small { display: none; }
+.dialog.hard .dialog-line { padding: 7px 12px; }
+.dialog.hard .dialog-line b { font-size: 15px; }
+.btn svg { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.question b { font: italic 700 24px/1.2 var(--display); color: var(--ink); }
 .level-banner.closed { opacity: .75; }
 .level-banner .le { font-size: 36px; line-height: 1; }
 .level-banner small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: .9; }

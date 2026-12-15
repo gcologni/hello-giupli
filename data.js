@@ -6,6 +6,7 @@
   const levels = [
     { lv: 1, title: 'Le basi', em: '🌱' },
     { lv: 2, title: 'In giro per il mondo', em: '✈️' },
+    { lv: 3, title: 'Parlare davvero', em: '🗣️' },
   ];
 
   // tip: la regoletta del capitolo, con esempi da ascoltare [inglese, italiano].
@@ -36,6 +37,15 @@
     { id: 'passato', lv: 2, title: 'Ieri', sub: 'Il passato', em: '⏮️', tip: T('Il passato', 'Molti verbi aggiungono -ed: play diventa played. Alcuni cambiano: go → went, eat → ate, is → was. Per le domande si usa did.', [['I played', 'ho giocato'], ['we went', 'siamo andati'], ['Did you sleep well?', 'hai dormito bene?']]) },
     { id: 'salute', lv: 2, title: 'Dal medico', sub: 'Salute e farmacia', em: '🩺', tip: T('Mi fa male', 'Per dire dove fa male: my + parte del corpo + hurts. My head hurts = mi fa male la testa.', [['My head hurts', 'mi fa male la testa'], ['I need a doctor', 'ho bisogno di un medico']]) },
     { id: 'parlare', lv: 2, title: 'Due chiacchiere', sub: 'Conoscere qualcuno', em: '🗣️', tip: T('Di dove sei?', 'Where are you from? vuol dire "di dove sei?". Si risponde: I am from Italy.', [['Where are you from?', 'di dove sei?'], ['I am from Italy', 'sono italiana']]) },
+
+    { id: 'adesso', lv: 3, title: 'Adesso', sub: 'Azioni in corso', em: '⏳', tip: T('Sto facendo', 'Per dire cosa stai facendo adesso: am, is, are + verbo con -ing. I am cooking = sto cucinando.', [['I am cooking', 'sto cucinando'], ['She is working', 'lei sta lavorando']]) },
+    { id: 'futuro', lv: 3, title: 'Domani', sub: 'Il futuro', em: '🔮', tip: T('Going to e will', 'Per i programmi già decisi: going to. Per previsioni e promesse: will. It will rain = pioverà.', [['I am going to travel', 'viaggerò'], ['It will rain', 'pioverà'], ['I will call you', 'ti chiamerò']]) },
+    { id: 'dovere', lv: 3, title: 'Potresti? Dovresti!', sub: 'Could, should, must', em: '🧭', tip: T('Chiedere e consigliare', 'Could you...? è il modo più gentile di chiedere. Should = dovresti (un consiglio). Must = devo (un obbligo).', [['Could you help me?', 'potresti aiutarmi?'], ['You should rest', 'dovresti riposare'], ['I must go', 'devo andare']]) },
+    { id: 'albergo', lv: 3, title: 'In hotel', sub: 'Prenotare e chiedere', em: '🛎️', tip: T('In albergo', 'I have a reservation = ho una prenotazione. Per chiedere qualcosa: Can I have...?', [['I have a reservation', 'ho una prenotazione'], ['Can I have another towel?', 'posso avere un altro asciugamano?']]) },
+    { id: 'telefono', lv: 3, title: 'Al telefono', sub: 'Chiamare e rispondere', em: '📱', tip: T('Pronto, sono io', 'Al telefono ci si presenta con "this is": Hello, this is Giupli. Non si dice "I am".', [['Hello, this is Giupli', 'pronto, sono Giupli'], ['I will call you back', 'ti richiamo']]) },
+    { id: 'opinioni', lv: 3, title: 'Cosa ne pensi?', sub: 'Dire la propria', em: '💭', tip: T('Opinioni', 'I think so = credo di sì. I don\'t think so = credo di no. I agree = sono d\'accordo.', [['I think so', 'credo di sì'], ['I don\'t think so', 'credo di no'], ['I agree', 'sono d\'accordo']]) },
+    { id: 'legami', lv: 3, title: 'Parole ponte', sub: 'Per frasi più lunghe', em: '🔗', tip: T('Sempre, spesso, mai', 'Always, often, sometimes e never vanno prima del verbo: I always drink coffee. Because = perché, but = ma, so = quindi.', [['I always drink coffee', 'bevo sempre il caffè'], ['I am tired, so I go to bed', 'sono stanca, quindi vado a letto']]) },
+    { id: 'dialoghi', lv: 3, title: 'Dialoghi', sub: 'Ascolta e capisci', em: '🎧', tip: T('Ascoltare un dialogo', 'Ascolta battuta per battuta. Non serve capire ogni parola: cerca quelle che conosci e il senso arriva.', [['Excuse me', 'mi scusi'], ['Here you are', 'ecco a lei']]) },
   ];
 
   const items = [];
@@ -275,6 +285,129 @@
   p('parlare', 'I speak a little English', 'parlo un po\' di inglese', 'ài spìik e lìtol ìnglisc', '🤏');
   p('parlare', 'What do you do?', 'che lavoro fai?', 'uòt du iù dù', '💼', 'Letteralmente: cosa fai?');
   p('parlare', 'Me too!', 'anch\'io!', 'mi tùu', '🙌');
+
+  // ---------- Livello 3: parlare davvero ----------
+  p('adesso', 'What are you doing?', 'cosa stai facendo?', 'uòt ar iù dùing', '🤔');
+  p('adesso', 'I am cooking', 'sto cucinando', 'ài em kùking', '🍳');
+  p('adesso', 'She is working', 'lei sta lavorando', 'sci is uòrking', '💻');
+  p('adesso', 'We are watching a film', 'stiamo guardando un film', 'uì ar uòcing e film', '🎬');
+  p('adesso', 'It is snowing', 'sta nevicando', 'it is snóuing', '🌨️');
+  p('adesso', 'The children are playing in the garden', 'i bambini giocano in giardino', 'dhe cìldren ar plèiing in dhe gàrden', '🧒');
+
+  p('futuro', 'What are you going to do?', 'cosa farai?', 'uòt ar iù góing tu dù', '🗓️');
+  p('futuro', 'I am going to travel', 'viaggerò', 'ài em góing tu trèvel', '🧳');
+  p('futuro', 'We are going to visit my mother', 'andremo a trovare mia madre', 'uì ar góing tu vìsit mài màdher', '👵');
+  p('futuro', 'Will it rain tomorrow?', 'pioverà domani?', 'uìl it rèin tumòrou', '🌂');
+  p('futuro', 'I will call you tonight', 'ti chiamo stasera', 'ài uìl kòol iù tunàit', '📞');
+  p('futuro', 'See you next week', 'ci vediamo la settimana prossima', 'sìi iù nèkst uìik', '📆');
+
+  p('dovere', 'Could you speak more slowly?', 'potresti parlare più lentamente?', 'kùd iù spìik mòr slóuli', '🐌');
+  p('dovere', 'Could you help me, please?', 'potresti aiutarmi, per favore?', 'kùd iù hèlp mi, plìis', '🙏');
+  p('dovere', 'You should rest', 'dovresti riposare', 'iù sciùd rèst', '🛋️');
+  p('dovere', 'I must go now', 'ora devo andare', 'ài mast góu nàu', '🏃‍♀️');
+  p('dovere', 'You don\'t have to pay', 'non devi pagare', 'iù dóunt hèv tu pèi', '🆓');
+  p('dovere', 'May I come in?', 'posso entrare?', 'mèi ài kam in', '🚪');
+
+  w('albergo', 'reservation', 'prenotazione', 'reservèiscion', '📋');
+  w('albergo', 'reception', 'reception', 'risèpscion', '🛎️');
+  w('albergo', 'breakfast', 'colazione', 'brèkfast', '🥐', 'Break + fast: si "rompe il digiuno" della notte!');
+  w('albergo', 'lift', 'ascensore', 'lift', '🛗', 'Lift vuol dire sollevare: l\'ascensore ti solleva.');
+  w('albergo', 'floor', 'piano', 'flòor', '🏢', 'Third floor = terzo piano.');
+  p('albergo', 'I have a reservation', 'ho una prenotazione', 'ài hèv e reservèiscion', '🗂️');
+  p('albergo', 'What time is breakfast?', 'a che ora è la colazione?', 'uòt tàim is brèkfast', '🍳⏰');
+  p('albergo', 'The air conditioning doesn\'t work', 'l\'aria condizionata non funziona', 'dhi èar kondìsciöning dàsent uòrk', '🥵');
+  p('albergo', 'Can I have another towel?', 'posso avere un altro asciugamano?', 'ken ài hèv anàdher tàuel', '🛁');
+  p('albergo', 'I would like to check out', 'vorrei lasciare la camera', 'ài uùd làik tu cèk àut', '🧳');
+
+  p('telefono', 'Hello, this is Giupli', 'pronto, sono Giupli', 'hel-lóu, dhis is Giupli', '📱');
+  p('telefono', 'Can I speak to the manager?', 'posso parlare con il responsabile?', 'ken ài spìik tu dhe mènager', '👔');
+  p('telefono', 'Can you hear me?', 'mi senti?', 'ken iù hìar mi', '👂');
+  p('telefono', 'Sorry, I can\'t hear you', 'scusa, non ti sento', 'sòri, ài kànt hìar iù', '🔇');
+  p('telefono', 'I will call you back', 'ti richiamo', 'ài uìl kòol iù bèk', '🔁');
+  p('telefono', 'Sorry, wrong number', 'scusi, ho sbagliato numero', 'sòri, ròng nàmber', '❌');
+
+  p('opinioni', 'What do you think?', 'cosa ne pensi?', 'uòt du iù think', '💭');
+  p('opinioni', 'I think it is a great idea', 'penso che sia un\'ottima idea', 'ài think it is e grèit aidìa', '💡');
+  p('opinioni', 'I don\'t think so', 'credo di no', 'ài dóunt think só', '🤨');
+  p('opinioni', 'I agree with you', 'sono d\'accordo con te', 'ài egrìi uìdh iù', '🤝');
+  p('opinioni', 'I\'m not sure', 'non sono sicura', 'àim not sciùar', '🤷‍♀️');
+  p('opinioni', 'It depends', 'dipende', 'it dipènds', '⚖️');
+
+  w('legami', 'because', 'perché', 'bikòs', '❔', 'Si usa per spiegare: ...because I am tired.');
+  w('legami', 'but', 'ma', 'bat', '↔️');
+  w('legami', 'so', 'quindi', 'só', '⏩');
+  w('legami', 'always', 'sempre', 'òluèis', '♾️');
+  w('legami', 'often', 'spesso', 'òfen', '🔄', 'La t in mezzo non si legge!');
+  w('legami', 'sometimes', 'a volte', 'sàmtàims', '🌗');
+  w('legami', 'never', 'mai', 'nèver', '🚫');
+  w('legami', 'maybe', 'forse', 'mèibi', '🎲');
+  p('legami', 'I never drink coffee at night', 'non bevo mai caffè la sera', 'ài nèver drink kòfi et nàit', '🌙☕');
+  p('legami', 'I am tired because I worked a lot', 'sono stanca perché ho lavorato molto', 'ài em tàierd bikòs ài uòrkd e lòt', '😮‍💨');
+
+  // Dialoghi: battute [chi parla, inglese, italiano], poi domande di comprensione. a = indice della risposta giusta.
+  const dialog = (en, it, pr, em, lines, qs) => items.push({ id: 's-' + slug(en), u: 'dialoghi', k: 's', en, it, pr, em, lines, qs });
+  dialog('At the café', 'Al bar', 'et dhe kafè', '☕', [
+    ['Barista', 'Good morning! What can I get you?', 'Buongiorno! Cosa le porto?'],
+    ['Giupli', 'A cappuccino and a croissant, please.', 'Un cappuccino e un cornetto, per favore.'],
+    ['Barista', 'Anything else?', 'Altro?'],
+    ['Giupli', 'No, thank you. How much is it?', 'No, grazie. Quanto costa?'],
+    ['Barista', 'That is five euros.', 'Sono cinque euro.'],
+  ], [
+    { q: 'What does Giupli order?', it: 'Cosa ordina Giupli?', opts: ['a cappuccino and a croissant', 'a tea and a cake', 'a glass of water'], a: 0 },
+    { q: 'How much is it?', it: 'Quanto costa?', opts: ['five euros', 'two euros', 'ten euros'], a: 0 },
+    { q: 'Does Giupli want anything else?', it: 'Giupli vuole altro?', opts: ['No, she doesn\'t', 'Yes, a pizza', 'Yes, a coffee'], a: 0 },
+  ]);
+  dialog('At the hotel', 'In hotel', 'et dhe houtèl', '🏨', [
+    ['Receptionist', 'Good evening. How can I help you?', 'Buonasera. Come posso aiutarla?'],
+    ['Giupli', 'Hi, I have a reservation for two nights.', 'Salve, ho una prenotazione per due notti.'],
+    ['Receptionist', 'Your room is on the third floor.', 'La sua camera è al terzo piano.'],
+    ['Giupli', 'What time is breakfast?', 'A che ora è la colazione?'],
+    ['Receptionist', 'From seven to ten.', 'Dalle sette alle dieci.'],
+  ], [
+    { q: 'How many nights does Giupli stay?', it: 'Quante notti resta Giupli?', opts: ['two nights', 'one night', 'a week'], a: 0 },
+    { q: 'Where is her room?', it: 'Dov\'è la sua camera?', opts: ['on the third floor', 'on the first floor', 'next to the lift'], a: 0 },
+    { q: 'When is breakfast?', it: 'Quando c\'è la colazione?', opts: ['from seven to ten', 'at noon', 'at eight in the evening'], a: 0 },
+  ]);
+  dialog('At the pharmacy', 'In farmacia', 'et dhe fàrmasi', '💊', [
+    ['Pharmacist', 'Hello! Can I help you?', 'Salve! Posso aiutarla?'],
+    ['Giupli', 'Yes, I have a headache and I feel tired.', 'Sì, ho mal di testa e mi sento stanca.'],
+    ['Pharmacist', 'Take this medicine twice a day.', 'Prenda questa medicina due volte al giorno.'],
+    ['Giupli', 'Thank you. Should I rest?', 'Grazie. Dovrei riposare?'],
+    ['Pharmacist', 'Yes, you should sleep a lot.', 'Sì, dovrebbe dormire tanto.'],
+  ], [
+    { q: 'What is the problem?', it: 'Qual è il problema?', opts: ['a headache', 'a toothache', 'a broken leg'], a: 0 },
+    { q: 'How often should she take the medicine?', it: 'Quante volte deve prendere la medicina?', opts: ['twice a day', 'once a week', 'every hour'], a: 0 },
+    { q: 'What should she do?', it: 'Cosa dovrebbe fare?', opts: ['sleep a lot', 'go running', 'drink coffee'], a: 0 },
+  ]);
+  dialog('A phone call', 'Una telefonata', 'e fóun kòol', '📞', [
+    ['Friend', 'Hi Giupli! What are you doing?', 'Ciao Giupli! Cosa stai facendo?'],
+    ['Giupli', 'I am cooking dinner. And you?', 'Sto preparando la cena. E tu?'],
+    ['Friend', 'I am at the station. Are you free tomorrow?', 'Sono in stazione. Sei libera domani?'],
+    ['Giupli', 'Yes! Let\'s meet at the café at ten.', 'Sì! Vediamoci al bar alle dieci.'],
+    ['Friend', 'Great, see you tomorrow!', 'Perfetto, a domani!'],
+  ], [
+    { q: 'What is Giupli doing?', it: 'Cosa sta facendo Giupli?', opts: ['cooking dinner', 'watching a film', 'working'], a: 0 },
+    { q: 'Where is her friend?', it: 'Dov\'è la sua amica?', opts: ['at the station', 'at home', 'at the airport'], a: 0 },
+    { q: 'When do they meet?', it: 'Quando si vedono?', opts: ['tomorrow at ten', 'tonight at eight', 'next week'], a: 0 },
+  ]);
+
+  // Domanda → risposta giusta, per l'esercizio "Rispondi".
+  const replies = {
+    'p-how-are-you': 'p-i-am-fine',
+    'p-where-are-you-from': 'p-i-am-from-italy',
+    'p-do-you-speak-italian': 'p-i-speak-a-little-english',
+    'p-what-time-is-it': 'p-it-is-three-o-clock',
+    'p-what-is-the-weather-like': 'p-it-is-raining',
+    'p-what-are-you-doing': 'p-i-am-cooking',
+    'p-what-are-you-going-to-do': 'p-i-am-going-to-travel',
+    'p-will-it-rain-tomorrow': 'p-i-don-t-think-so',
+    'p-can-you-hear-me': 'p-sorry-i-can-t-hear-you',
+    'p-what-do-you-think': 'p-i-think-it-is-a-great-idea',
+    'p-could-you-help-me-please': 'p-yes-of-course',
+    'p-may-i-come-in': 'p-yes-of-course',
+  };
+  p('opinioni', 'Yes, of course!', 'sì, certo!', 'iès, ov kòors', '👌');
+  items.forEach((it) => { if (replies[it.id]) it.reply = replies[it.id]; });
 
   root.COURSE = { levels, units, items };
   if (typeof module === 'object' && module.exports) module.exports = root.COURSE;

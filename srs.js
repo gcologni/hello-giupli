@@ -9,9 +9,10 @@
   // Giorni di attesa per ogni livello di memoria (box). Box 0 = appena vista.
   const INTERVALS = [0, 1, 2, 4, 7, 14, 30, 60];
   const MAX_BOX = INTERVALS.length - 1;
-  const NEW_PER_DAY = 4;
-  const MAX_REVIEW = 12;
-  const MAX_PHRASES_PER_DAY = 3;
+  const NEW_PER_DAY = 5;
+  const MAX_REVIEW = 14;
+  const MAX_PHRASES_PER_DAY = 4;
+  const MORE_NEW = 4;
   // Parole troppo piccole per il "completa la frase": si nasconde una parola che conta.
   const GAP_SKIP = new Set(['a', 'an', 'the', 'is', 'i', 'am', 'are', 'my', 'to', 'in', 'on', 'at', 'it', 'you', 'do', 'can', 'he', 'she', 'we', 'they', 'his', 'her', 'with', 'of', 'this', 'by', 'me']);
   const LEARNED_BOX = 3;
@@ -33,9 +34,11 @@
   }
 
   /** Aggiorna una carta dopo il primo tentativo della giornata. Un errore fa scendere di due livelli, mai sotto 1. */
-  function grade(card, ok, today) {
+  /** hinted: risposta giusta ma con l'aiutino. Conta come giusta, però la voce non sale di livello e torna domani. */
+  function grade(card, ok, today, hinted) {
     const c = Object.assign(newCard(today), card || {});
     c.seen += 1;
+    if (ok && hinted) { c.box = Math.max(1, c.box); c.right += 1; c.due = today + 1; c.last = today; return c; }
     if (ok) { c.box = Math.min(MAX_BOX, c.box + 1); c.right += 1; }
     else { c.box = Math.max(1, c.box - 2); c.wrong += 1; }
     c.due = today + INTERVALS[c.box];
@@ -99,11 +102,9 @@
     const cards = state.cards || {};
     const introduced = items.filter((it) => cards[it.id]);
 
-    if (mode === 'extra') {
-      const weakest = introduced.slice().sort((a, b) =>
-        (cards[a.id].box - cards[b.id].box) || (cards[b.id].wrong - cards[a.id].wrong));
-      return { review: weakest.slice(0, 8).map((x) => x.id), fresh: [] };
-    }
+    const weakestFirst = () => introduced.slice().sort((a, b) =>
+      (cards[a.id].box - cards[b.id].box) || (cards[b.id].wrong - cards[a.id].wrong));
+    if (mode === 'extra') return { review: weakestFirst().slice(0, 8).map((x) => x.id), fresh: [] };
 
     const due = introduced
       .filter((it) => cards[it.id].due <= today)
@@ -113,10 +114,12 @@
     // Il ritmo segue Giupli: rallenta se fa fatica, accelera quando va bene e non ha arretrati.
     const acc = recentAccuracy(state, today);
     let n = NEW_PER_DAY;
-    if (due.length >= 10) n = 2;
-    else if (acc < 0.7) n = 3;
-    else if (introduced.length && due.length < 8 && acc >= 0.9) n = 6;
-    else if (introduced.length && due.length < 8 && acc >= 0.8) n = 5;
+    if (due.length >= 14) n = 3;
+    else if (acc < 0.7) n = 4;
+    else if (introduced.length && due.length < 10 && acc >= 0.9) n = 8;
+    else if (introduced.length && due.length < 10 && acc >= 0.8) n = 7;
+    // "Altre parole nuove" dopo la lezione del giorno: poche novità e un ripasso delle più deboli.
+    if (mode === 'more') n = MORE_NEW;
 
     const fresh = [];
     let phrases = 0;
@@ -126,6 +129,7 @@
       if (it.k === 'p') { if (phrases >= MAX_PHRASES_PER_DAY) break; phrases++; }
       fresh.push(it.id);
     }
+    if (mode === 'more') return { review: weakestFirst().slice(0, 4).map((x) => x.id), fresh };
     return { review, fresh };
   }
 
@@ -148,20 +152,23 @@
    * Parole: ascolta → scegli → scrivi → dettato.
    */
   function exerciseFor(item, box, rng) {
+    if (item.k === 's') return 'storyQ';
+    const r = rng();
     if (item.k === 'p') {
-      if (box <= 1) return 'listenP';
-      if (box === 2) return 'build';
-      const r = rng();
-      if (box === 3) return canGap(item) && r < 0.5 ? 'gap' : 'buildX';
-      return r < 0.4 ? 'dictation' : canGap(item) && r < 0.7 ? 'gap' : 'buildX';
+      if (box <= 1) return r < 0.5 ? 'listenP' : 'build';
+      if (box === 2) return canGap(item) && r < 0.5 ? 'gap' : 'buildX';
+      // Da qui si produce: tradurre, scrivere sotto dettatura, rispondere a una domanda.
+      const pool = ['translate', 'translate', 'dictation', 'buildX'];
+      if (item.reply) pool.push('reply', 'reply');
+      if (canGap(item)) pool.push('gap');
+      return pool[Math.floor(r * pool.length)];
     }
-    if (box <= 1) return rng() < 0.5 ? 'listen' : 'enIt';
-    if (box === 2) return 'itEn';
-    if (box === 3) return rng() < 0.5 ? 'itEn' : 'type';
-    if (box === 4) return 'type';
-    return rng() < 0.5 ? 'dictation' : 'type';
+    if (box <= 0) return r < 0.5 ? 'listen' : 'enIt';
+    if (box === 1) return r < 0.5 ? 'itEn' : 'type';
+    if (box === 2) return r < 0.6 ? 'type' : 'dictation';
+    return r < 0.5 ? 'dictation' : 'type';
   }
-  const easyFor = (item) => (item.k === 'p' ? 'listenP' : 'enIt');
+  const easyFor = (item) => (item.k === 's' ? 'storyQ' : item.k === 'p' ? 'listenP' : 'enIt');
 
   const stepIds = (s) => (s.ids ? s.ids : s.id ? [s.id] : []);
   // Il gioco delle coppie usa tante parole insieme: può stare vicino a un esercizio su una di esse.
@@ -188,34 +195,42 @@
     fresh.forEach((it, i) => {
       if (opts.firstOfUnit && opts.firstOfUnit.has(it.id)) steps.push({ t: 'tip', u: it.u });
       steps.push({ t: 'intro', id: it.id });
-      steps.push({ t: it.k === 'p' ? 'listenP' : 'listen', id: it.id });
+      steps.push({ t: it.k === 's' ? 'storyQ' : it.k === 'p' ? 'listenP' : 'listen', id: it.id });
       if (i > 0) steps.push({ t: easyFor(fresh[i - 1]), id: fresh[i - 1].id });
     });
 
     // 2. Gioco delle coppie con le parole nuove: entra nel mescolamento, così non segue un esercizio sulla stessa parola.
-    const freshWords = fresh.filter((x) => x.k !== 'p');
+    const freshWords = fresh.filter((x) => !x.k);
 
     // 3. Ripassi e novità mescolati.
     const mixed = plan.review.map((id) => {
       const it = byId[id];
       return { t: exerciseFor(it, (cards[id] && cards[id].box) || 0, rng), id };
     });
-    fresh.forEach((it) => mixed.push({ t: it.k === 'p' ? 'build' : 'itEn', id: it.id }));
+    fresh.forEach((it) => mixed.push({ t: it.k === 's' ? 'storyQ' : it.k === 'p' ? 'build' : 'itEn', id: it.id }));
     if (freshWords.length >= 3) mixed.push({ t: 'match', ids: freshWords.slice(0, 4).map((x) => x.id) });
-    const reviewWords = plan.review.filter((id) => byId[id].k !== 'p');
+    const reviewWords = plan.review.filter((id) => !byId[id].k);
     if (reviewWords.length >= 4) mixed.push({ t: 'match', ids: shuffle(reviewWords.slice(), rng).slice(0, 4) });
     spreadOut(shuffle(mixed, rng), steps[steps.length - 1], rng);
     steps.push(...mixed);
 
     // 4. Ultimo giro sulle novità: la ripetizione a distanza fissa la memoria.
-    const last = shuffle(fresh.map((it) => ({ t: it.k === 'p' ? 'build' : 'listen', id: it.id })), rng);
+    const last = shuffle(fresh.map((it) => ({ t: it.k === 's' ? 'storyQ' : it.k === 'p' ? 'build' : 'type', id: it.id })), rng);
     spreadOut(last, steps[steps.length - 1], rng);
     steps.push(...last);
     return steps;
   }
 
+  // Forme contratte: "I'm" e "I am" valgono uguale.
+  const CONTRACTIONS = [[/\bi'm\b/g, 'i am'], [/\b(you|we|they)'re\b/g, '$1 are'], [/\b(it|he|she|that|what|where)'s\b/g, '$1 is'],
+    [/\bcan't\b/g, 'cannot'], [/\bwon't\b/g, 'will not'], [/\b(\w+)n't\b/g, '$1 not'], [/\b(i|you|we|they|he|she|it)'ll\b/g, '$1 will'],
+    [/\b(i|you|we|they)'ve\b/g, '$1 have'], [/\b(i|you|we|they|he|she)'d\b/g, '$1 would'],
+    // Sul telefono l'apostrofo si salta spesso: "dont", "cant", "im" valgono come "don't", "can't", "I'm".
+    [/\bcant\b/g, 'cannot'], [/\b(do|does|did|is|are|was|were|has|have|could|would|should)nt\b/g, '$1 not'], [/\bim\b/g, 'i am']];
   function normalize(s) {
-    return String(s).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:"()]/g, ' ').replace(/\s+/g, ' ').trim();
+    let t = String(s).toLowerCase().replace(/[’`]/g, "'").replace(/[.,!?;:"()]/g, ' ').replace(/\s+/g, ' ').trim();
+    CONTRACTIONS.forEach(([re, to]) => { t = t.replace(re, to); });
+    return t.replace(/\bcan not\b/g, 'cannot');
   }
 
   function levenshtein(a, b) {
@@ -245,7 +260,7 @@
   }
 
   return {
-    INTERVALS, MAX_BOX, NEW_PER_DAY, MAX_REVIEW, LEARNED_BOX,
+    INTERVALS, MAX_BOX, NEW_PER_DAY, MAX_REVIEW, LEARNED_BOX, MORE_NEW,
     dayNumber, shuffle, newCard, grade, mastery, isLearned, recentAccuracy, streak, firstDay, missedDay, forSpeech, RECOVER_WINDOW,
     planSession, exerciseFor, easyFor, buildSteps, spreadOut, normalize, levenshtein, checkTyped, tiles, gapIndex, canGap,
   };
