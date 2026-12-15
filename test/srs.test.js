@@ -212,13 +212,32 @@ test('aiutino: la risposta conta, ma la voce non sale di livello e torna domani'
   assert.equal(c.right, 3);
 });
 
-test('altre parole nuove: 4 novità dopo quelle già viste e un ripasso delle più deboli', () => {
+test('lezione in più nello stesso giorno: 5 novità dopo quelle già viste e 6 ripassi', () => {
   const cards = {};
   items.slice(0, 10).forEach((it, i) => { cards[it.id] = { box: (i % 5) + 1, due: T + 3, wrong: i % 2 }; });
   const plan = SRS.planSession({ cards, days: { [T]: { done: true } } }, items, T, { mode: 'more' });
   assert.equal(plan.fresh.length, SRS.MORE_NEW);
   assert.equal(plan.fresh[0], items[10].id);
-  assert.equal(plan.review.length, 4);
+  assert.equal(plan.review.length, SRS.MORE_REVIEW);
+});
+
+test('almeno 5 lezioni intere al giorno: ogni lezione in più porta voci nuove fino alla fine del livello 2', () => {
+  let cards = {};
+  const lv = Object.fromEntries(units.map((u) => [u.id, u.lv]));
+  const state = { cards, days: {} };
+  let plan = SRS.planSession(state, items, T);
+  const seen = new Set();
+  for (let lesson = 1; lesson <= 6; lesson++) {
+    assert.ok(plan.fresh.length >= 3, 'lezione ' + lesson + ' senza novità');
+    plan.fresh.forEach((id) => { assert.ok(!seen.has(id)); seen.add(id); cards[id] = SRS.grade(null, true, T); });
+    state.days[T] = { done: true, ok: 20, total: 20 };
+    plan = SRS.planSession(state, items, T, { mode: 'more' });
+  }
+  assert.ok(seen.size >= 25);
+  // Anche a livello 2 avanzato ci sono ancora novità.
+  const cards2 = {};
+  items.filter((i) => lv[i.u] === 1).forEach((i) => { cards2[i.id] = { box: 4, due: T + 5 }; });
+  assert.ok(SRS.planSession({ cards: cards2, days: { [T]: { done: true } } }, items, T, { mode: 'more' }).fresh.every((id) => lv[byId[id].u] === 2));
 });
 
 test('forme contratte e senza apostrofo valgono come quelle intere', () => {

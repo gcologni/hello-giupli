@@ -181,10 +181,13 @@
         <button class="btn white block" id="start">Inizia</button>
       </section>`;
     } else {
+      const todayLog = S.days[t] || {};
+      const doneToday = 1 + (todayLog.more || 0);
+      const canMore = SRS.planSession(S, items, t, { mode: 'more' }).fresh.length > 0;
       lesson = `<section class="today">
-        <h2>Fatto anche oggi!</h2>
-        <p>Le parole si fissano meglio dormendoci sopra. Ci vediamo domani.</p>
-        ${SRS.planSession(S, items, t, { mode: 'more' }).fresh.length ? '<button class="btn white block" id="more">Altre parole nuove</button>' : ''}
+        <h2>${doneToday === 1 ? 'Lezione di oggi fatta!' : `${doneToday} lezioni fatte oggi!`}</h2>
+        <p>${canMore ? 'Puoi fare tutte le lezioni che vuoi: ognuna porta parole nuove e un ripasso.' : 'Hai visto tutte le parole del corso: ora conta ripassare.'}</p>
+        ${canMore ? `<button class="btn white block" id="more">Inizia la lezione ${doneToday + 1} di oggi</button>` : ''}
         ${introduced().length ? '<button class="btn ghost-white block" id="extra">Ripasso extra, 3 minuti</button>' : ''}
       </section>`;
     }
@@ -877,7 +880,7 @@
       ICON.heart().replace('<svg', `<svg style="left:${(i * 7.3) % 100}%;animation-duration:${3 + (i % 5) * 0.7}s;animation-delay:${(i % 7) * 0.25}s"`)).join('')}</div>
       <div class="wrap done">
         ${ICON.heart('big-heart')}
-        <h1>${r.mode === 'normal' ? 'Lezione <span>finita!</span>' : r.mode === 'more' ? 'Parole nuove <span>imparate!</span>' : r.mode === 'recover' ? 'Giorno <span>recuperato!</span>' : 'Ripasso <span>fatto!</span>'}</h1>
+        <h1>${r.mode === 'normal' || r.mode === 'more' ? 'Lezione <span>finita!</span>' : r.mode === 'recover' ? 'Giorno <span>recuperato!</span>' : 'Ripasso <span>fatto!</span>'}</h1>
         <p class="lead">${pct >= 85 ? 'Sei andata benissimo.' : pct >= 60 ? 'Brava! Gli errori di oggi tornano domani, così si fissano.' : 'Oggi era tosta, ma ce l\'hai fatta. È proprio così che si impara.'}</p>
         <section class="stats">
           <div class="stat"><b>${r.ok}/${r.answers}</b><span>risposte giuste</span></div>
@@ -886,9 +889,12 @@
         ${words.length ? `<h2 class="section">Le novità di oggi</h2><section class="learned-list">${words.map((it) => `
           <div class="word-row"><div class="e" aria-hidden="true">${it.em}</div><div class="w"><b>${esc(it.en)}</b><span>${esc(it.it)}</span></div>
           <button class="speak" data-say="${esc(it.en)}" aria-label="Ascolta ${esc(it.en)}">${ICON.speaker}</button></div>`).join('')}</section>` : ''}
-        <button class="btn primary block" id="home">Torna a Oggi</button>
+        ${(r.mode === 'normal' || r.mode === 'more') && SRS.planSession(S, items, t, { mode: 'more' }).fresh.length
+          ? `<button class="btn primary block" id="again">Un'altra lezione</button><button class="btn ghost block" id="home">Basta per oggi</button>`
+          : '<button class="btn primary block" id="home">Torna a Oggi</button>'}
       </div>`;
     bindSay();
+    const ag = $('#again'); if (ag) ag.addEventListener('click', () => startSession('more'));
     $('#home').addEventListener('click', () => { tab = 'home'; render(); scrollTo(0, 0); });
   }
 

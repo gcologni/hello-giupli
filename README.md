@@ -19,7 +19,7 @@ I progressi restano sul telefono. Per spostarli su un altro telefono: Impostazio
 - **Tre livelli.** Livello 1, le basi: 98 parole e frasi. Livello 2, in giro per il mondo: 96 voci, soprattutto frasi, su essere e avere, orari, ristorante, shopping, strada, meteo, passato, medico e conversazione.
 - **Regolette:** prima della prima voce di ogni capitolo arriva una regola spiegata con esempi da ascoltare. Si rileggono in "Le mie parole".
 - **Esercizi che fanno produrre:** dal secondo incontro si scrive; per le frasi ben ricordate arrivano traduci la frase, dettato, rispondi a una domanda, completa la frase e componi con parole in più.
-- **Ritmo:** 5 novità al giorno, fino a 8 quando va bene; fino a 14 ripassi. Dopo la lezione si può chiedere "Altre parole nuove" (4 novità e 4 ripassi).
+- **Ritmo:** 5 novità al giorno, fino a 8 quando va bene; fino a 14 ripassi. Dopo la lezione del giorno si possono fare tutte le lezioni che si vuole: ognuna porta 5 novità e 6 ripassi.
 - **Aiutini che costano:** con l'aiutino la risposta conta, ma la voce non sale di livello e torna il giorno dopo.
 - **Livello 3, parlare davvero:** azioni in corso, futuro, could/should/must, hotel, telefono, opinioni, parole ponte e quattro dialoghi da ascoltare con domande di comprensione.
 - **Giorni saltati:** un giorno saltato negli ultimi 7 si recupera con un ripasso di 5 minuti, uno al giorno. Nella settimana compare come un cuore più chiaro.

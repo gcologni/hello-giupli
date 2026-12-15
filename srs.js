@@ -12,7 +12,9 @@
   const NEW_PER_DAY = 5;
   const MAX_REVIEW = 14;
   const MAX_PHRASES_PER_DAY = 4;
-  const MORE_NEW = 4;
+  // Lezioni in più nello stesso giorno: novità come una lezione normale, e i ripassi che restano.
+  const MORE_NEW = 5;
+  const MORE_REVIEW = 6;
   // Parole troppo piccole per il "completa la frase": si nasconde una parola che conta.
   const GAP_SKIP = new Set(['a', 'an', 'the', 'is', 'i', 'am', 'are', 'my', 'to', 'in', 'on', 'at', 'it', 'you', 'do', 'can', 'he', 'she', 'we', 'they', 'his', 'her', 'with', 'of', 'this', 'by', 'me']);
   const LEARNED_BOX = 3;
@@ -129,7 +131,12 @@
       if (it.k === 'p') { if (phrases >= MAX_PHRASES_PER_DAY) break; phrases++; }
       fresh.push(it.id);
     }
-    if (mode === 'more') return { review: weakestFirst().slice(0, 4).map((x) => x.id), fresh };
+    if (mode === 'more') {
+      // Prima i ripassi ancora in scadenza (quelli rimasti fuori dalla lezione), poi le voci più deboli.
+      const review = due.slice(0, MORE_REVIEW).map((x) => x.id);
+      for (const it of weakestFirst()) { if (review.length >= MORE_REVIEW) break; if (!review.includes(it.id)) review.push(it.id); }
+      return { review, fresh };
+    }
     return { review, fresh };
   }
 
@@ -260,7 +267,7 @@
   }
 
   return {
-    INTERVALS, MAX_BOX, NEW_PER_DAY, MAX_REVIEW, LEARNED_BOX, MORE_NEW,
+    INTERVALS, MAX_BOX, NEW_PER_DAY, MAX_REVIEW, LEARNED_BOX, MORE_NEW, MORE_REVIEW,
     dayNumber, shuffle, newCard, grade, mastery, isLearned, recentAccuracy, streak, firstDay, missedDay, forSpeech, RECOVER_WINDOW,
     planSession, exerciseFor, easyFor, buildSteps, spreadOut, normalize, levenshtein, checkTyped, tiles, gapIndex, canGap,
   };
