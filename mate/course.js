@@ -72,6 +72,22 @@
       ],
     },
 
+    {
+      id: 'dati', lv: 1, icon: '✏️', title: 'Il problema: dati, operazione, risposta',
+      rule: [
+        { say: 'Prima leggi il problema con calma, anche due volte. Poi cerchia in rosso i numeri: sono i dati.', demo: { w: 'method', stage: 1 } },
+        { say: 'Poi sottolinea la domanda: è la frase con il punto di domanda. Ti dice che cosa devi trovare.', demo: { w: 'method', stage: 2 } },
+        { say: 'DATI: scrivi che cosa vuol dire ogni numero. 3 è il numero dei gattini che prendono il sole, 2 quello dei gattini che giocano a carte. Il punto di domanda è quello che cerchiamo: i gattini in tutto.', demo: { w: 'method', stage: 3 } },
+        { say: 'OPERAZIONE: in tutto vuol dire mettere insieme, quindi è un più. 3 + 2 = 5.', demo: { w: 'method', stage: 4 } },
+        { say: 'RISPOSTA: scrivi una frase intera che risponde alla domanda, con il numero e la parola giusta: In tutto ci sono 5 gattini.', demo: { w: 'method', stage: 5 } },
+      ],
+      lessons: [
+        [['solve', 2, { types: ['add'], max: 20 }]],
+        [['solve', 2, { types: ['add', 'sub'], max: 20 }]],
+        [['solve', 3, { types: ['add', 'sub'], max: 20 }]],
+      ],
+    },
+
     /* ---------- Livello 2 ---------- */
     {
       id: 'salti', lv: 2, icon: '🚂', title: 'Il trenino dei salti',
@@ -188,6 +204,19 @@
       ],
     },
     {
+      id: 'dati2', lv: 4, icon: '📝', title: 'Problemi completi fino a 99',
+      rule: [
+        { say: 'Il metodo è sempre lo stesso: cerchia i numeri, sottolinea la domanda, poi dati, operazione e risposta.', demo: { w: 'method', stage: 5 } },
+        { say: 'Le parole della domanda ti aiutano. In tutto: è un più. Restano, rimangono, in più, mancano: è un meno.', demo: { w: 'big', text: 'in tutto → +    restano, in più, mancano → −' } },
+        { say: 'Nella sottrazione il numero più grande va sempre per primo: 25 − 18, mai 18 − 25!', demo: { w: 'big', text: '25 − 18 ✓    18 − 25 ✗' } },
+      ],
+      lessons: [
+        [['solve', 2, { types: ['add', 'sub'], max: 99 }]],
+        [['solve', 2, { types: ['add', 'sub', 'miss'], max: 99 }]],
+        [['solve', 3, { types: ['add', 'sub', 'conf', 'miss'], max: 99 }]],
+      ],
+    },
+    {
       id: 'confronto', lv: 4, icon: '⚖️', title: 'Quanti in più? Quanto manca?',
       rule: [
         { say: 'Stella ha fatto 12 punti, Fiocco 10. Quanti punti in più ha Stella? Mettiamoli in fila, uno sotto l\u2019altro.', demo: { w: 'bars', a: 12, b: 10 } },
@@ -253,6 +282,7 @@
       return 'problemi';
     }
     if (kind === 'graph') return 'grafici';
+    if (kind === 'solve') return 'metodo';
     if (kind === 'friends') return 'amici';
     if (kind === 'bridge') return 'ponte';
     if (kind === 'place') return 'decine';
@@ -267,7 +297,7 @@
     salti: 'Salti sulla linea', trenino: 'Trenino', 'col+': 'Addizioni in colonna', riporto: 'Riporto',
     'col-': 'Sottrazioni in colonna', prestito: 'Prestito', 'col-misto': 'Colonna mista',
     freccia: 'Trova la freccia', problemi: 'Problemi', confronto: 'Confronti e quanto manca',
-    gruppi: 'Gruppi uguali', grafici: 'Tabelle e grafici',
+    gruppi: 'Gruppi uguali', grafici: 'Tabelle e grafici', metodo: 'Problemi: dati, operazione, risposta',
   };
   // Una voce di ripasso per ogni abilità (la più rappresentativa).
   const REVIEW = {
@@ -278,12 +308,18 @@
     prestito: ['col', { op: '-', borrow: 'mix' }], 'col-misto': ['col', { op: 'any', carry: 'mix', borrow: 'mix', round: true }],
     freccia: ['arrow', {}], problemi: ['prob', { types: ['add', 'sub'] }], confronto: ['prob', { types: ['conf', 'miss'] }],
     gruppi: ['prob', { types: ['group'] }], grafici: ['graph', { kind: 'chart' }],
+    metodo: ['solve', { types: ['add', 'sub'], max: 99 }],
   };
 
   // Elenco piatto delle lezioni, numerate: è il percorso della mappa.
   const lessons = [];
-  units.forEach((u) => u.lessons.forEach((items, i) => lessons.push({ n: lessons.length + 1, u: u.id, i, items })));
+  // id stabile (capitolo-indice): i progressi restano giusti anche se si aggiungono capitoli in mezzo.
+  units.forEach((u) => u.lessons.forEach((items, i) => lessons.push({ n: lessons.length + 1, id: `${u.id}-${i}`, u: u.id, i, items })));
+  // Ordine delle lezioni nella prima versione (salvataggi v1, che usavano il numero della lezione).
+  const V1_UNITS = ['segno', 'decine', 'amici', 'ponte', 'salti', 'colonna', 'riporto', 'togliere', 'sottr', 'prestito', 'freccia', 'problemi', 'confronto', 'gruppi', 'grafici', 'sfida'];
+  const v1Ids = [];
+  V1_UNITS.forEach((id) => units.find((u) => u.id === id).lessons.forEach((_, i) => v1Ids.push(`${id}-${i}`)));
 
-  root.MATE_COURSE = { levels, units, lessons, skillOf, SKILL_LABEL, REVIEW };
+  root.MATE_COURSE = { levels, units, lessons, v1Ids, skillOf, SKILL_LABEL, REVIEW };
   if (typeof module === 'object' && module.exports) module.exports = root.MATE_COURSE;
 })(typeof self !== 'undefined' ? self : this);

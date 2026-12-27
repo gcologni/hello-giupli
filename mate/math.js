@@ -255,6 +255,51 @@
     return { type, text: out.t, key: out.key, a, b, op, right, ok: okSet, opts, ans };
   }
 
+  /* ---------------- Problema completo (metodo della maestra) ----------------
+     Si cerchiano i numeri, si sottolinea la domanda, poi DATI, OPERAZIONE e RISPOSTA.
+     s: frasi del testo (l'ultima è la domanda); l: cosa vuol dire ogni numero; r: frase della risposta. */
+  const SOLVE = {
+    add: [
+      (a, b) => ({ s: ['Dei gattini sono in spiaggia.', `${a} prendono il sole e ${b} giocano a carte.`, 'Quanti gattini ci sono in tutto?'], l: ['gattini che prendono il sole', 'gattini che giocano a carte', 'gattini in tutto'], r: (n) => `In tutto ci sono ${n} gattini.` }),
+      (a, b) => ({ s: [`Marta ha ${a} matite rosse e ${b} matite blu.`, 'Quante matite ha in tutto?'], l: ['matite rosse', 'matite blu', 'matite in tutto'], r: (n) => `In tutto Marta ha ${n} matite.` }),
+      (a, b) => ({ s: [`Nella scuderia ci sono ${a} cavalli bianchi e ${b} cavalli neri.`, 'Quanti cavalli ci sono in tutto?'], l: ['cavalli bianchi', 'cavalli neri', 'cavalli in tutto'], r: (n) => `In tutto ci sono ${n} cavalli.` }),
+      (a, b) => ({ s: [`Babi raccoglie ${a} fragole la mattina.`, `Il pomeriggio ne raccoglie altre ${b}.`, 'Quante fragole raccoglie in tutto?'], l: ['fragole della mattina', 'fragole del pomeriggio', 'fragole in tutto'], r: (n) => `In tutto Babi raccoglie ${n} fragole.` }),
+      (a, b) => ({ s: [`Sull'albero ci sono ${a} uccellini.`, `Ne arrivano altri ${b}.`, 'Quanti uccellini ci sono ora sull\u2019albero?'], l: ['uccellini sull\u2019albero', 'uccellini che arrivano', 'uccellini ora'], r: (n) => `Ora sull'albero ci sono ${n} uccellini.` }),
+    ],
+    sub: [
+      (a, b) => ({ s: [`Nel prato ci sono ${a} coniglietti.`, `${b} coniglietti tornano nella tana.`, 'Quanti coniglietti restano nel prato?'], l: ['coniglietti nel prato', 'coniglietti che tornano nella tana', 'coniglietti che restano'], r: (n) => `Nel prato restano ${n} coniglietti.` }),
+      (a, b) => ({ s: [`Luca ha ${a} figurine.`, `Ne regala ${b} a Marti.`, 'Quante figurine gli rimangono?'], l: ['figurine di Luca', 'figurine regalate', 'figurine rimaste'], r: (n) => `A Luca rimangono ${n} figurine.` }),
+      (a, b) => ({ s: [`Nel cesto ci sono ${a} mele.`, `Stella ne mangia ${b}.`, 'Quante mele rimangono nel cesto?'], l: ['mele nel cesto', 'mele mangiate', 'mele rimaste'], r: (n) => `Nel cesto rimangono ${n} mele.` }),
+      (a, b) => ({ s: [`Sulla spiaggia ci sono ${a} gattini.`, `${b} gattini vanno a fare il bagno.`, 'Quanti gattini restano sulla spiaggia?'], l: ['gattini sulla spiaggia', 'gattini che fanno il bagno', 'gattini che restano'], r: (n) => `Sulla spiaggia restano ${n} gattini.` }),
+    ],
+    conf: [
+      (a, b) => ({ s: [`Stella ha ${a} nastri.`, `Fiocco ha ${b} nastri.`, 'Quanti nastri in più ha Stella?'], l: ['nastri di Stella', 'nastri di Fiocco', 'nastri in più'], r: (n) => `Stella ha ${n} nastri in più.` }),
+      (a, b) => ({ s: [`La maestra fa ${a} punti al gioco dei dadi.`, `Dora fa ${b} punti.`, 'Quanti punti in più ha fatto la maestra?'], l: ['punti della maestra', 'punti di Dora', 'punti in più'], r: (n) => `La maestra ha fatto ${n} punti in più.` }),
+    ],
+    miss: [
+      (a, b) => ({ s: [`Per finire l'album servono ${a} figurine.`, `Babi ne ha già ${b}.`, 'Quante figurine le mancano?'], l: ['figurine che servono', 'figurine che ha', 'figurine che mancano'], r: (n) => `Le mancano ${n} figurine.` }),
+    ],
+  };
+  function solveProblem(rng, p = {}) {
+    const type = pick(rng, p.types || ['add', 'sub']);
+    const max = p.max || 20;
+    let a, b;
+    for (let k = 0; k < 300; k++) {
+      if (type === 'add') { a = ri(rng, max <= 20 ? 2 : 10, max <= 20 ? 14 : 80); b = ri(rng, 2, Math.max(2, max - a)); if (a + b > max) continue; }
+      else { a = ri(rng, max <= 20 ? 6 : 20, max); b = ri(rng, 2, a - 2); }
+      if (a !== b) break;
+    }
+    const op = type === 'add' ? '+' : '-';
+    const ans = calc(a, op, b);
+    const t = pick(rng, SOLVE[type])(a, b);
+    const wrong = op === '+' ? Math.abs(a - b) : a + b;
+    const right = t.r(ans);
+    // Distrattori: il risultato dell'altra operazione e un numero copiato dal testo.
+    const others = [wrong, a, b, ans + 10].filter((v, i, arr) => v !== ans && v > 0 && arr.indexOf(v) === i).slice(0, 2);
+    const answers = shuffle([right, ...others.map(t.r)], rng);
+    return { type, a, b, op, ans, sentences: t.s, labels: t.l, right, answers };
+  }
+
   /* ---------------- Tabelle e grafici ---------------- */
   const KIDS_NAMES = ['Anna', 'Sara', 'Marco', 'Dario', 'Luca', 'Gaia'];
   const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì'];
@@ -390,7 +435,7 @@
 
   return {
     mulberry32, ri, pick, shuffle, T, U, SIGN, show, calc,
-    column, fact, friends, bridge, place, jump, train, colAdd, colSub, colAny, problem, table, chart,
+    column, fact, friends, bridge, place, jump, train, colAdd, colSub, colAny, problem, solveProblem, table, chart,
     diagnose, DIAG_LABEL, record, accuracy, weakest, starsFor,
   };
 });

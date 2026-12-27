@@ -96,6 +96,34 @@ test('problemi: risposta coerente con l\u2019operazione giusta', () => {
   });
 });
 
+test('problema completo: dati in ordine, una sola risposta giusta', () => {
+  seeds((r) => {
+    for (const max of [20, 99]) {
+      const p = M.solveProblem(r, { types: ['add', 'sub', 'conf', 'miss'], max });
+      assert.equal(p.ans, M.calc(p.a, p.op, p.b));
+      assert.ok(p.ans > 0 && p.ans <= max, `${p.a} ${p.op} ${p.b}`);
+      assert.notEqual(p.a, p.b);
+      if (p.op === '-') assert.ok(p.a > p.b);
+      const text = p.sentences.join(' ');
+      assert.ok(text.indexOf(String(p.a)) < text.lastIndexOf(String(p.b)), text); // il primo numero del testo è a
+      assert.equal((text.match(/\d+/g) || []).length, 2, text);
+      assert.ok(p.sentences[p.sentences.length - 1].endsWith('?'));
+      assert.equal(new Set(p.answers).size, 3, p.answers.join(' | '));
+      assert.ok(p.answers.includes(p.right) && p.right.includes(String(p.ans)));
+      assert.equal(p.labels.length, 3);
+    }
+  });
+});
+
+test('i progressi della prima versione restano sulle stesse lezioni', () => {
+  assert.equal(C.v1Ids.length, 49);
+  assert.equal(C.v1Ids[0], 'segno-0');
+  assert.equal(C.v1Ids[13], 'salti-0'); // la lezione 14 di prima
+  assert.equal(C.v1Ids[48], 'sfida-2');
+  const ids = new Set(C.lessons.map((l) => l.id));
+  for (const id of C.v1Ids) assert.ok(ids.has(id), id);
+});
+
 test('tabelle e grafici hanno una risposta sola', () => {
   seeds((r) => {
     const t = M.table(r);
@@ -118,7 +146,7 @@ test('statistiche: il ripasso sceglie le abilità più deboli', () => {
 });
 
 test('percorso: ogni voce è di un tipo noto e ha il suo ripasso', () => {
-  const KINDS = ['sign', 'fact', 'friends', 'bridge', 'place', 'jump', 'train', 'arrow', 'col', 'prob', 'graph'];
+  const KINDS = ['sign', 'fact', 'friends', 'bridge', 'place', 'jump', 'train', 'arrow', 'col', 'prob', 'graph', 'solve'];
   assert.ok(C.lessons.length >= 45);
   for (const l of C.lessons) {
     assert.ok(l.items.length > 0);

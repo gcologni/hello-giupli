@@ -69,7 +69,7 @@ GitHub Pages: *Settings → Pages → Deploy from a branch*, ramo `main`, cartel
 Nella cartella `mate/` c'è l'app di matematica per Babi (seconda elementare): `gcologni.github.io/hello-giupli/mate/`.
 
 - Parte dai punti deboli visti nelle sue schede: guardare il segno, il riporto (anche quando le unità fanno 10), il prestito, i problemi di confronto ("quanti in più") e i gruppi uguali.
-- 4 livelli, 16 capitoli, 49 lezioni. Ogni capitolo comincia con la regola di Fiocco, spiegata con l'abaco (decine rosse, unità blu), la casetta da/u, la linea dei numeri e le cornici del 10, letta ad alta voce in italiano.
+- 4 livelli, 18 capitoli, 55 lezioni. Nei capitoli «Il problema» si risolvono i problemi con il metodo della maestra: cerchiare i numeri, sottolineare la domanda, DATI, OPERAZIONE, RISPOSTA. Ogni capitolo comincia con la regola di Fiocco, spiegata con l'abaco (decine rosse, unità blu), la casetta da/u, la linea dei numeri e le cornici del 10, letta ad alta voce in italiano.
 - La casetta in colonna si fa prima "insieme", passo per passo (segno, unità, riporto o prestito, decine), poi da sola.
 - Quando sbaglia, l'app riconosce l'errore (segno, riporto, prestito, decine e unità scambiate, conta di uno in più) e glielo spiega; gli esercizi sbagliati tornano nella stessa lezione e nel ripasso.
 - Logica in `mate/math.js` (testata in `test/mate.test.js`), percorso in `mate/course.js`, interfaccia in `mate/app.js`.

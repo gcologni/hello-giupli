@@ -16,13 +16,22 @@
   const SG = M.SIGN;
 
   /* ---------------- Stato salvato ---------------- */
-  const defaults = () => ({ v: 1, done: {}, stats: {}, errs: [], diag: {}, stickers: 0, seen: {}, played: 0, settings: { read: true, sound: true, unlockAll: false } });
+  const defaults = () => ({ v: 2, done: {}, stats: {}, errs: [], diag: {}, stickers: 0, seen: {}, played: 0, settings: { read: true, sound: true, unlockAll: false } });
   function load() {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const s = JSON.parse(raw);
-        if (s && typeof s.done === 'object') { const d = defaults(); return { ...d, ...s, settings: { ...d.settings, ...(s.settings || {}) } }; }
+        if (s && typeof s.done === 'object') {
+          const d = defaults();
+          // v1 salvava le lezioni per numero: le converte negli id stabili.
+          if ((s.v || 1) < 2) {
+            const done = {};
+            for (const [n, st] of Object.entries(s.done)) { const id = C.v1Ids[Number(n) - 1]; if (id) done[id] = st; }
+            s.done = done; s.v = 2;
+          }
+          return { ...d, ...s, settings: { ...d.settings, ...(s.settings || {}) } };
+        }
       }
     } catch (e) { /* si parte da zero */ }
     return defaults();
@@ -227,8 +236,26 @@
     return `<div class="scroll"><table class="tab"><thead><tr><th></th>${d.names.map((n) => `<th>${esc(n)}</th>`).join('')}</tr></thead>
       <tbody>${d.days.map((day, j) => `<tr><th>${day}</th>${d.names.map((_, i) => `<td>${d.grid[i][j] ? '✕' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   }
+  // Il quaderno a quadretti, in stampatello come a scuola: numeri cerchiati, domanda sottolineata, DATI, OPERAZIONE, RISPOSTA.
+  function notebook(x) {
+    return `<div class="nb"><p class="nb-text">${x.text}</p>
+      ${x.dati ? `<div class="nb-h">Dati</div>${x.dati.map((r) => `<div class="nb-row ${r.cur ? 'cur' : ''}">${r.k} = N° ${r.v ? esc(r.v) : '<span class="nb-blank">?</span>'}</div>`).join('')}` : ''}
+      ${x.op != null ? `<div class="nb-h">Operazione</div><div class="nb-row op">${x.op}</div>` : ''}
+      ${x.resp != null ? `<div class="nb-h">Risposta</div><div class="nb-row">${x.resp || '<span class="nb-blank">?</span>'}</div>` : ''}</div>`;
+  }
+  function methodDemo(stage) {
+    const c = (n) => `<span class="circ">${n}</span>`;
+    const q = 'Quanti gattini ci sono in tutto?';
+    return `<figure class="demo">${notebook({
+      text: `Dei gattini sono in spiaggia. ${c(3)} prendono il sole e ${c(2)} giocano a carte. ${stage >= 2 ? `<span class="und">${q}</span>` : q}`,
+      dati: stage >= 3 ? [{ k: 3, v: 'gattini che prendono il sole' }, { k: 2, v: 'gattini che giocano a carte' }, { k: '?', v: 'gattini in tutto' }] : null,
+      op: stage >= 4 ? '3 + 2 = 5' : null,
+      resp: stage >= 5 ? 'In tutto ci sono 5 gattini.' : null,
+    })}</figure>`;
+  }
   function demo(d) {
     switch (d.w) {
+      case 'method': return methodDemo(d.stage);
       case 'signs': return `<div class="signs"><div class="sgc plus"><b>+</b><span>metto insieme</span><em>🥕🥕 + 🥕 = 🥕🥕🥕</em><small>diventa più grande</small></div>
         <div class="sgc minus"><b>−</b><span>tolgo</span><em>🥕🥕🥕 − 🥕 = 🥕🥕</em><small>diventa più piccolo</small></div></div>`;
       case 'frames': return frames(d);
@@ -260,8 +287,8 @@
     return `<div class="tabbar"><nav>${b('path', 'Gioca', '🐴')}${b('rules', 'Regole', '💡')}${b('album', 'Figurine', '⭐')}${b('grown', 'Per i grandi', '⚙️')}</nav></div>`;
   }
   function bindTabs() { $$('[data-tab]').forEach((b) => b.addEventListener('click', () => { tab = b.dataset.tab; render(); scrollTo(0, 0); })); }
-  const unlocked = (n) => S.settings.unlockAll || n === 1 || !!S.done[n - 1] || !!S.done[n];
-  const nextLesson = () => lessons.find((l) => !S.done[l.n] && unlocked(l.n)) || null;
+  const unlocked = (l) => S.settings.unlockAll || l.n === 1 || !!S.done[lessons[l.n - 2].id] || !!S.done[l.id];
+  const nextLesson = () => lessons.find((l) => !S.done[l.id] && unlocked(l)) || null;
   const totalStars = () => Object.values(S.done).reduce((x, y) => x + y, 0);
 
   /* ---------------- Mappa ---------------- */
@@ -279,7 +306,7 @@
         const ls = lessons.filter((l) => l.u === u.id);
         map += `<div class="unit-head"><span aria-hidden="true">${u.icon}</span>${esc(u.title)}<button class="rule-btn" data-rule="${u.id}">💡 Regola</button></div>
           <div class="trail">${ls.map((l) => {
-            const st = S.done[l.n] || 0, open = unlocked(l.n), isNext = nx && nx.n === l.n;
+            const st = S.done[l.id] || 0, open = unlocked(l), isNext = nx && nx.n === l.n;
             return `<div class="node ${st ? 'done' : ''} ${isNext ? 'next' : ''}"><button class="stone" data-lesson="${l.n}" ${open ? '' : 'disabled'} aria-label="Lezione ${l.n}">${open ? l.n : '🔒'}</button>
               <div class="stars">${st ? starsHtml(st) : ''}</div></div>`;
           }).join('')}</div>`;
@@ -891,6 +918,137 @@
       };
     },
 
+    solve(st) {
+      const d = st.d || (st.d = M.solveProblem(rng, st.p));
+      const plus = d.op === '+';
+      const words = d.sentences.map((sn) => sn.split(' '));
+      const qi = words.length - 1;
+      const isNum = (w) => /^\d+$/.test(w.replace(/[.,?!]/g, ''));
+      const numCount = words.flat().filter(isNum).length;
+      const circled = new Set();
+      const labelOrder = M.shuffle(d.labels.map((l, i) => i), rng);
+      const filled = [];
+      let phase = 'circle', row = 0, underlined = false, sign = null, first = null, mistakes = 0, wrongHere = 0, chosen = null;
+      const why = {
+        add: 'La domanda dice "in tutto": si mettono insieme, è un più.',
+        sub: 'Alla fine ce ne sono di meno (restano, rimangono): è un meno.',
+        conf: 'Quanti in più: si confrontano due numeri, si fa il più grande meno il più piccolo. È un meno.',
+        miss: 'Quanto manca: da quelle che servono tolgo quelle che ho. È un meno.',
+      }[d.type];
+      const textHtml = () => words.map((ws, si) => {
+        const inner = ws.map((w, wi) => {
+          const core = w.replace(/[.,?!]+$/, ''), punct = w.slice(core.length), key = si + '-' + wi;
+          const body = circled.has(key) ? `<span class="circ">${esc(core)}</span>${esc(punct)}` : esc(w);
+          return phase === 'circle' || phase === 'under' ? `<span class="w" role="button" tabindex="0" data-k="${key}">${body}</span>` : body;
+        }).join(' ');
+        return si === qi && underlined ? `<span class="und">${inner}</span>` : inner;
+      }).join(' ');
+      const opLine = () => {
+        if (phase === 'circle' || phase === 'under' || phase === 'dati') return null;
+        if (phase === 'op') return '<span class="nb-blank">?</span>';
+        const n1 = first == null ? '<span class="nb-blank">?</span>' : first;
+        const n2 = first == null ? '' : (first === d.a ? d.b : d.a);
+        if (phase === 'order') return `<span class="nb-blank">?</span> ${SG[d.op]} <span class="nb-blank">?</span>`;
+        if (phase === 'calc') return `${n1} ${SG[d.op]} ${n2} = ${fh('ans')}`;
+        return `${d.a} ${SG[d.op]} ${d.b} = ${d.ans}`;
+      };
+      const nbHtml = () => notebook({
+        text: textHtml(),
+        dati: phase === 'circle' || phase === 'under' ? null : [d.a, d.b, '?'].map((k, i) => ({ k, v: filled[i] || '', cur: phase === 'dati' && i === row })),
+        op: opLine(),
+        resp: phase === 'done' ? esc(d.right) : phase === 'resp' ? '' : null,
+      });
+      const miss = (msg, q, given, code) => {
+        sfx.no(); wrongHere += 1;
+        if (wrongHere === 1) { mistakes += 1; logError(st, q, given, code); }
+        tip(esc(msg), 'warn'); Voice.say(msg);
+      };
+      const advance = (ph) => { phase = ph; wrongHere = 0; sfx.ok(); draw(); };
+      const PROMPT = {
+        circle: ['✏️ Cerchia i numeri', 'Tocca i numeri del problema per cerchiarli in rosso.'],
+        under: ['✏️ Sottolinea la domanda', 'Tocca la domanda per sottolinearla: è la frase con il punto di domanda.'],
+        dati: ['Dati', 'Che cosa vuol dire?'],
+        op: ['Operazione', 'È un più o un meno?'],
+        order: ['Operazione', 'Nella sottrazione, quale numero scrivi per primo?'],
+        calc: ['Operazione', 'Ora fai il calcolo.'],
+        resp: ['Risposta', 'Quale frase risponde alla domanda?'],
+      };
+      const draw = () => {
+        const [title, text] = PROMPT[phase] || ['', ''];
+        let ctl = '';
+        if (phase === 'dati') {
+          const k = [d.a, d.b, '?'][row];
+          ctl = `<p class="ask"><b>${k}</b> = N° …</p><div class="options">${labelOrder.map((i) => `<button class="opt lab" data-l="${i}" ${filled.includes(d.labels[i]) ? 'disabled' : ''}>${esc(d.labels[i])}</button>`).join('')}</div>`;
+        } else if (phase === 'op') {
+          ctl = `<div class="options two"><button class="opt plus" data-v="+"><b>+</b><span>più</span></button><button class="opt minus" data-v="-"><b>−</b><span>meno</span></button></div>`;
+        } else if (phase === 'order') {
+          ctl = `<div class="options two">${M.shuffle([d.a, d.b], rng).map((n) => `<button class="opt" data-n="${n}"><b>${n}</b></button>`).join('')}</div>`;
+        } else if (phase === 'calc') {
+          ctl = `${keypad()}${hintBtn}<div id="hintBox"></div>`;
+        } else if (phase === 'resp') {
+          ctl = `<div class="options">${d.answers.map((r, i) => `<button class="opt resp" data-r="${i}">${esc(r)}</button>`).join('')}</div>`;
+        }
+        if (phase === 'calc') fields([{ id: 'ans', max: 2 }]);
+        put(nbHtml(), phase === 'done' ? '' : `<div class="step-title">${title}</div><p class="ask">${text}</p>${ctl}<div id="tip"></div>`);
+        if (phase === 'calc') paintFields();
+        $$('#ex .w').forEach((el) => el.addEventListener('click', () => {
+          const key = el.dataset.k, [si, wi] = key.split('-').map(Number), w = words[si][wi];
+          if (phase === 'circle') {
+            if (isNum(w)) { if (!circled.has(key)) { circled.add(key); sfx.tap(); } if (circled.size === numCount) advance('under'); else draw(); }
+            else miss('Cerchia solo i numeri, quelli scritti con le cifre.', 'cerchia i numeri', w, 'other');
+          } else if (phase === 'under') {
+            if (si === qi) { underlined = true; advance('dati'); }
+            else miss('La domanda è la frase che finisce con il punto di domanda.', 'sottolinea la domanda', d.sentences[si], 'other');
+          }
+        }));
+        $$('#ex .opt.lab').forEach((b) => b.addEventListener('click', () => {
+          const i = Number(b.dataset.l);
+          if (i === row) { filled[row] = d.labels[i]; row += 1; wrongHere = 0; sfx.ok(); if (row === 3) advance(plus ? 'op' : 'op'); else draw(); return; }
+          b.classList.add('wrong');
+          const k = [d.a, d.b, '?'][row];
+          miss(row < 2 ? `Cerca il ${k} nel testo: di che cosa parla la frase dove si trova?` : 'Il punto di domanda è quello che chiede la domanda sottolineata.', `dati: ${k}`, d.labels[i], 'other');
+        }));
+        $$('#ex .opt[data-v]').forEach((b) => b.addEventListener('click', () => {
+          sign = b.dataset.v;
+          if (sign === d.op) { if (plus) { first = d.a; advance('calc'); } else advance('order'); return; }
+          b.classList.add('wrong');
+          miss(why, d.sentences[qi], SG[sign], 'pickOp');
+        }));
+        $$('#ex .opt[data-n]').forEach((b) => b.addEventListener('click', () => {
+          const n = Number(b.dataset.n);
+          if (n === d.a) { first = d.a; advance('calc'); return; }
+          b.classList.add('wrong');
+          miss(`Nella sottrazione il numero più grande va per primo: ${d.a} − ${d.b}.`, `${d.a} − ${d.b}`, `${d.b} − ${d.a}`, 'sign');
+        }));
+        $$('#ex .opt.resp').forEach((b) => b.addEventListener('click', () => {
+          const r = d.answers[Number(b.dataset.r)];
+          if (r === d.right) { chosen = r; phase = 'done'; sfx.ok(); draw(); F && (F.lock = true); settle(mistakes === 0, { soft: true, answer: d.right }); return; }
+          b.classList.add('wrong');
+          miss(`Nella risposta va il risultato dell'operazione: ${d.ans}.`, 'risposta', r, 'other');
+        }));
+        if (phase === 'calc') {
+          bindHint(helpFor(d.a, d.op, d.b));
+          bindKeypad(() => {
+            const v = num('ans');
+            if (v == null) return shake($('[data-field]'));
+            if (v === d.ans) { advance('resp'); return; }
+            const dg = M.diagnose(d.a, d.op, d.b, v);
+            if (wrongHere >= 1) {
+              tip(`${esc(dg.msg || '')} Il risultato è <b>${d.ans}</b>.`, 'warn'); Voice.say(`${dg.msg || ''} Il risultato è ${d.ans}.`);
+              wrongHere += 1; setTimeout(() => advance('resp'), 2800);
+              return;
+            }
+            F.vals.ans = ''; paintFields();
+            miss(dg.msg || 'Ricontrolla il calcolo con calma.', `${d.a} ${SG[d.op]} ${d.b}`, v, dg.code);
+          });
+        }
+      };
+      return {
+        kicker: 'Il problema: leggi bene, poi segui i passi', say: d.sentences.join(' '),
+        paint() { draw(); },
+      };
+    },
+
     graph(st) {
       const d = st.d || (st.d = st.p.kind === 'table' ? M.table(rng) : M.chart(rng));
       const isTable = st.p.kind === 'table';
@@ -1120,8 +1278,8 @@
     let sticker = null;
     S.played += 1;
     if (r.lesson) {
-      const first = !S.done[r.lesson.n];
-      S.done[r.lesson.n] = Math.max(S.done[r.lesson.n] || 0, stars);
+      const first = !S.done[r.lesson.id];
+      S.done[r.lesson.id] = Math.max(S.done[r.lesson.id] || 0, stars);
       if (first) { sticker = STICKERS[S.stickers % STICKERS.length]; S.stickers += 1; }
     }
     save();

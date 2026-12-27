@@ -1,6 +1,6 @@
 /* Funziona anche senza internet: tiene in memoria l'app e i caratteri.
    Cambia VERSION a ogni rilascio per far arrivare gli aggiornamenti. */
-const VERSION = 'mate-babi-1';
+const VERSION = 'mate-babi-2';
 const SHELL = ['./', 'index.html', 'style.css', 'math.js', 'course.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
