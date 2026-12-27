@@ -1,6 +1,6 @@
 /* Funziona anche senza internet: tiene in memoria l'app e i caratteri.
    Cambia VERSION a ogni rilascio per far arrivare gli aggiornamenti. */
-const VERSION = 'hello-giupli-6';
+const VERSION = 'hello-giupli-7';
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'srs.js', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -34,7 +34,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.includes('/babi/')) return; // l'app di Babi ha il suo service worker
+  if (url.pathname.includes('/babi/') || url.pathname.includes('/mate/')) return; // le app di Babi hanno il loro service worker
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then((res) => {
       const copy = res.clone();
